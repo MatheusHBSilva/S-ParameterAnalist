@@ -804,7 +804,7 @@
       <p class="subtitle" data-i18n="appSubtitle">S11/S21 + modelos de permissividade para solo & Machine Learning</p>
     </div>
     <div class="app-header-right">
-      <span class="version-badge">v2.8.0</span>
+      <span class="version-badge">v2.8.1</span>
       <div class="lang-switch" title="Language / Idioma">
         <button type="button" class="lang-btn active" id="lang-pt" onclick="setLanguage('pt')">PT</button>
         <button type="button" class="lang-btn" id="lang-en" onclick="setLanguage('en')">EN</button>
@@ -2151,20 +2151,52 @@
       });
     }
 
+
+    function preprocessVNACsv(content) {
+      if (typeof content !== 'string') return content;
+      const cleanText = content.replace(/^\uFEFF/, '');
+      const rawLines = cleanText.split(/\r?\n/);
+      let headerLineIdx = -1;
+      for (let i = 0; i < Math.min(rawLines.length, 25); i++) {
+        const trimmed = rawLines[i].trim();
+        if (trimmed.startsWith('!')) {
+          const body = trimmed.replace(/^!+\s*/, '');
+          const low = body.toLowerCase();
+          if (low.includes('stimulus') || low.includes('freq') || low.includes('s11') || low.includes('s21') || low.includes('s22') || low.includes('s12')) {
+            headerLineIdx = i;
+          }
+        }
+      }
+      if (headerLineIdx >= 0) {
+        const outLines = [];
+        const hdr = rawLines[headerLineIdx].trim().replace(/^!+\s*/, '');
+        outLines.push(hdr);
+        for (let i = headerLineIdx + 1; i < rawLines.length; i++) {
+          const line = rawLines[i].trim();
+          if (!line || line.startsWith('!') || line.startsWith('#')) continue;
+          outLines.push(line);
+        }
+        return outLines.join('\n');
+      }
+      // Also strip generic leading '!' comment lines if any
+      return rawLines.filter(l => !l.trim().startsWith('!')).join('\n');
+    }
+
     function parseSpreadsheetForViewer(content, filename) {
       const isCsv = filename.toLowerCase().endsWith('.csv');
-      const wb = XLSX.read(content, { type: isCsv ? 'string' : 'array' });
+      const preparedContent = isCsv ? preprocessVNACsv(content) : content;
+      const wb = XLSX.read(preparedContent, { type: isCsv ? 'string' : 'array' });
       if (!wb.SheetNames || !wb.SheetNames.length) return [];
 
       const sheet = wb.Sheets[wb.SheetNames[0]];
       const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
       if (!matrix || matrix.length < 2) return [];
 
-      const norm = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+      const norm = v => String(v ?? '').trim().replace(/^!+\s*/, '').toLowerCase().replace(/\s+/g, ' ');
       let headerRow = 0;
-      for (let i = 0; i < Math.min(matrix.length, 15); i++) {
+      for (let i = 0; i < Math.min(matrix.length, 20); i++) {
         const cells = matrix[i].map(norm);
-        if (cells.some(c => c.includes('freq') || c === 'f' || c.includes('s11') || c.includes('s21') || c.includes('er') || c.includes('eps'))) {
+        if (cells.some(c => c.includes('stimulus') || c.includes('freq') || c === 'f' || c.includes('s11') || c.includes('s21') || c.includes('s22') || c.includes('s12') || c.includes('er') || c.includes('eps'))) {
           headerRow = i;
           break;
         }
@@ -2175,18 +2207,27 @@
 
       // Determinar unidade de frequência no cabeçalho
       let freqUnitMult = 1e9; // GHz por padrão
-      const freqHeaderText = headers.find(h => h.includes('freq') || h === 'f' || h.includes('hz')) || '';
+      const freqHeaderText = headers.find(h => h.includes('stimulus') || h.includes('freq') || h === 'f' || h.includes('hz')) || '';
       if (freqHeaderText.includes('mhz')) freqUnitMult = 1e6;
       else if (freqHeaderText.includes('khz')) freqUnitMult = 1e3;
       else if (freqHeaderText.includes('hz') && !freqHeaderText.includes('ghz')) freqUnitMult = 1;
 
       const findIdx = (...patterns) => headers.findIndex(h => patterns.some(p => h === p || h.includes(p)));
 
-      const cFreq = findIdx('freq', 'frequency', 'frequencia', 'f (ghz)', 'f_ghz', 'hz');
-      const cS11 = findIdx('s11');
+      const cFreq = findIdx('stimulus', 'freq', 'frequency', 'frequencia', 'f (ghz)', 'f_ghz', 'hz');
+      let cS11 = findIdx('s11');
       const cS11Im = findIdx('s11_im', 's11 im', 'im(s11)', 's11i');
-      const cS21 = findIdx('s21');
+      let cS21 = findIdx('s21');
       const cS21Im = findIdx('s21_im', 's21 im', 'im(s21)', 's21i');
+      const cS22 = findIdx('s22');
+      const cS12 = findIdx('s12');
+      // Fallback para VNA de porta 2 (ex.: S22(dB) quando não há S11, ou S12 quando não há S21)
+      if (cS11 < 0 && cS22 >= 0) cS11 = cS22;
+      if (cS21 < 0 && cS12 >= 0) cS21 = cS12;
+
+      const s11Hdr = cS11 >= 0 ? headers[cS11] : '';
+      const s11IsPhaseOnly = s11Hdr.includes('°') || s11Hdr.includes('deg') || s11Hdr.includes('phase') || s11Hdr.includes('ang');
+
       const cEr = findIdx("ε'", 'er', 'eps_real', 'real_permittivity', 'permissividade real', 'epsr');
       const cEi = findIdx("ε''", 'ei', 'eps_imag', 'imag_permittivity', 'permissividade imaginaria', 'epsi');
       const cTheta = findIdx('theta', 'θ', 'con%', 'moisture', 'umidade', 'water');
@@ -2206,6 +2247,7 @@
       for (let i = headerRow + 1; i < matrix.length; i++) {
         const row = matrix[i];
         if (!row || !row.length) continue;
+        if (String(row[0] ?? '').trim().startsWith('!')) continue;
 
         let fRaw = cFreq >= 0 ? parseVal(row[cFreq]) : NaN;
         if (!Number.isFinite(fRaw)) {
@@ -2228,15 +2270,21 @@
         let thVal = cTheta >= 0 ? parseVal(row[cTheta]) : NaN;
         if (Number.isFinite(thVal) && thVal > 1) thVal = thVal / 100;
 
-        // Converter dB para magnitude linear quando vier apenas uma coluna S11 (dB)
+        // Converter dB (ou fase) para magnitude linear quando vier apenas uma coluna
         let s11Complex = { re: 0, im: 0 };
         let presetS11Db = undefined;
         if (Number.isFinite(s11Val) && Number.isFinite(s11ImVal)) {
           s11Complex = { re: s11Val, im: s11ImVal };
         } else if (Number.isFinite(s11Val)) {
-          const mag = Math.pow(10, s11Val / 20);
-          s11Complex = { re: mag, im: 0 };
-          presetS11Db = s11Val;
+          if (s11IsPhaseOnly) {
+            const rad = (s11Val * Math.PI) / 180;
+            s11Complex = { re: Math.cos(rad), im: Math.sin(rad) };
+            presetS11Db = s11Val;
+          } else {
+            const mag = Math.pow(10, s11Val / 20);
+            s11Complex = { re: mag, im: 0 };
+            presetS11Db = s11Val;
+          }
         }
 
         let s21Complex = null;
@@ -3547,9 +3595,10 @@
       const processOne = (f, arrayBufferOrText) => {
         const name = (f.name || '').toLowerCase();
         const isCsv = name.endsWith('.csv');
+        const preparedData = isCsv ? preprocessVNACsv(arrayBufferOrText) : arrayBufferOrText;
         let wb, matrix;
         try {
-          wb = XLSX.read(arrayBufferOrText, { type: isCsv ? 'string' : 'array', cellDates: true });
+          wb = XLSX.read(preparedData, { type: isCsv ? 'string' : 'array', cellDates: true });
         } catch (readErr) {
           throw new Error(
             (typeof currentLang!=='undefined' && currentLang==='en')
@@ -3572,11 +3621,11 @@
             : 'Arquivo vazio — nenhuma linha encontrada.'
         );
 
-        const norm = (v) => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+        const norm = (v) => String(v ?? '').trim().replace(/^!+\s*/, '').toLowerCase().replace(/\s+/g, ' ');
         let headerRow = -1;
-        for (let i = 0; i < Math.min(matrix.length, 15); i++) {
+        for (let i = 0; i < Math.min(matrix.length, 20); i++) {
           const cells = matrix[i].map(norm);
-          if (cells.some(c => c === 's11' || c === 's21' || c === 'freq' || c === 'frequency' || c === 'ph')) {
+          if (cells.some(c => c.includes('stimulus') || c === 's11' || c.includes('s11') || c === 's21' || c.includes('s21') || c.includes('s22') || c.includes('freq') || c === 'ph')) {
             headerRow = i; break;
           }
         }
@@ -3591,7 +3640,11 @@
         };
         let cS11 = findCol('s11');
         let cS21 = findCol('s21');
-        let cFreq = findCol('freq', 'frequency', 'f (ghz)', 'f_ghz');
+        const cS22 = findCol('s22');
+        const cS12 = findCol('s12');
+        if (cS11 < 0 && cS22 >= 0) cS11 = cS22;
+        if (cS21 < 0 && cS12 >= 0) cS21 = cS12;
+        let cFreq = findCol('stimulus', 'freq', 'frequency', 'f (ghz)', 'f_ghz', 'hz');
         let cDepth = findCol('depth', 'profundidade', 'd');
         let cWeight = findCol('w(g)', 'weight', 'peso', 'massa', 'w (g)');
         let cMoist = findCol('con%', 'con %', 'moisture', 'umidade', 'water', 'theta', 'θ', 'con');
@@ -4654,19 +4707,21 @@
       let totalAdded = 0;
       const errors = [];
 
+      const importAllWC = !!document.getElementById('wc-import-all-freq')?.checked;
       fileList.forEach(f => {
         const reader = new FileReader();
         const isCsv = (f.name || '').toLowerCase().endsWith('.csv');
         reader.onload = (e) => {
           try {
-            const wb = XLSX.read(e.target.result, { type: isCsv ? 'string' : 'array' });
+            const preparedData = isCsv ? preprocessVNACsv(e.target.result) : e.target.result;
+            const wb = XLSX.read(preparedData, { type: isCsv ? 'string' : 'array' });
             const sh = wb.Sheets[wb.SheetNames[0]];
             const matrix = XLSX.utils.sheet_to_json(sh, { header: 1, defval: '' });
-            const norm = v => String(v ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+            const norm = v => String(v ?? '').trim().replace(/^!+\s*/, '').toLowerCase().replace(/\s+/g, ' ');
             let headerRow = 0;
-            for (let i = 0; i < Math.min(matrix.length, 15); i++) {
+            for (let i = 0; i < Math.min(matrix.length, 20); i++) {
               const cells = matrix[i].map(norm);
-              if (cells.some(c => c.includes('eps') || c === 'er' || c.includes('s11') || c.includes('freq') || c.includes('theta') || c.includes('moisture'))) {
+              if (cells.some(c => c.includes('stimulus') || c.includes('eps') || c === 'er' || c.includes('s11') || c.includes('s21') || c.includes('s22') || c.includes('s12') || c.includes('freq') || c.includes('theta') || c.includes('moisture'))) {
                 headerRow = i;
                 break;
               }
@@ -4682,18 +4737,23 @@
             const cId = findCol('id', 'sample', 'amostra');
             const cEr = findCol("ε'", 'er', 'epsreal', 'eps_real', 'permissividade real', 'epsr');
             const cEi = findCol("ε''", 'ei', 'epsimag', 'eps_imag', 'permissividade imaginaria', 'epsi');
-            const cS11 = findCol('s11');
-            const cS21 = findCol('s21');
-            const cFreq = findCol('freq', 'frequency', 'f (ghz)');
+            let cS11 = findCol('s11');
+            let cS21 = findCol('s21');
+            const cS22 = findCol('s22');
+            const cS12 = findCol('s12');
+            if (cS11 < 0 && cS22 >= 0) cS11 = cS22;
+            if (cS21 < 0 && cS12 >= 0) cS21 = cS12;
+            const cFreq = findCol('stimulus', 'freq', 'frequency', 'f (ghz)', 'hz');
             const cDepth = findCol('depth', 'profundidade', 'd');
             const cWeight = findCol('w(g)', 'weight', 'peso', 'massa');
             const cGrav = findCol('grav', 'w (g/g)', 'ug');
             const cTheta = findCol('thetameasured', 'theta', 'θ', 'con%', 'moisture', 'umidade', 'vwc');
 
-            const added = [];
+            let added = [];
             for (let i = headerRow + 1; i < matrix.length; i++) {
               const row = matrix[i];
               if (!row || !row.length) continue;
+              if (String(row[0] ?? '').trim().startsWith('!')) continue;
               const get = idx => (idx >= 0 && idx < row.length) ? row[idx] : '';
               const er = phNum(get(cEr));
               const ei = phNum(get(cEi));
@@ -4724,6 +4784,31 @@
               });
             }
             if (!added.length) throw new Error('Nenhuma linha válida encontrada.');
+
+            // Se for uma varredura de frequência do VNA sem ε'/θ por linha e "Importar todos os pontos" não estiver marcado, reduz para 1 amostra (ressonância)
+            const hasExplicitTarget = added.some(r => r.epsReal !== '' || r.thetaMeasured !== '');
+            if (!importAllWC && !hasExplicitTarget && added.length >= 10) {
+              const agg = phAggregateSpreadsheetRows(added);
+              if (agg.aggregated && agg.rows.length) {
+                added = agg.rows.map(r => ({
+                  id: 0,
+                  epsReal: '',
+                  epsImag: '',
+                  s11: r.s11,
+                  s21: r.s21,
+                  frequency: r.frequency,
+                  depth: r.depth,
+                  weight: r.weight,
+                  gravWater: '',
+                  tanDelta: '',
+                  thetaMeasured: '',
+                  thetaTopp: '',
+                  thetaToppPct: '',
+                  _sourceFile: f.name
+                }));
+              }
+            }
+
             const baseId = wcRows.length;
             added.forEach((r, idx) => r.id = baseId + idx + 1);
             wcRows = wcRows.concat(added);
@@ -4737,8 +4822,13 @@
               renderWCSourceList();
               renderWCFeatureList();
               if (totalAdded > 0) {
-                calculateWCFromPermittivity();
-                setWCStatus(`+${totalAdded} amostra(s) importada(s) e θ calculado via ε′.` + (errors.length ? ` Avisos: ${errors.join(' | ')}` : ''), errors.length ? 'warn' : 'ok');
+                const hasAnyEpsOrW = wcRows.some(r => phNum(r.epsReal) != null || phNum(r.gravWater) != null);
+                if (hasAnyEpsOrW) {
+                  calculateWCFromPermittivity();
+                  setWCStatus(`+${totalAdded} amostra(s) importada(s) e θ calculado via ε′.` + (errors.length ? ` Avisos: ${errors.join(' | ')}` : ''), errors.length ? 'warn' : 'ok');
+                } else {
+                  setWCStatus(`+${totalAdded} amostra(s) VNA importada(s) (S11/S22 e Frequência). Preencha ε′ (ou use a aba Visualizador Individual) e clique em "Calcular θ a partir de ε′".` + (errors.length ? ` Avisos: ${errors.join(' | ')}` : ''), 'ok');
+                }
               } else {
                 setWCStatus('Erro ao importar: ' + errors.join(' | '), 'err');
               }
