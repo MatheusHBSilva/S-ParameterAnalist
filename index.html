@@ -804,7 +804,7 @@
       <p class="subtitle" data-i18n="appSubtitle">S11/S21 + modelos de permissividade para solo & Machine Learning</p>
     </div>
     <div class="app-header-right">
-      <span class="version-badge">v2.8.1</span>
+      <span class="version-badge">v2.8.2</span>
       <div class="lang-switch" title="Language / Idioma">
         <button type="button" class="lang-btn active" id="lang-pt" onclick="setLanguage('pt')">PT</button>
         <button type="button" class="lang-btn" id="lang-en" onclick="setLanguage('en')">EN</button>
@@ -3785,8 +3785,9 @@
               const btn = document.getElementById('ph-run-models-btn');
               if (btn) btn.disabled = !(phPermittivityReady && hasPH);
               renderPHFeatureList();
+              const hasS21File = phRows.some(r => phNum(r.s21) != null);
               document.querySelectorAll('#ph-feature-list input').forEach(cb => {
-                cb.checked = ['s11','s21','frequency','depth','moisture','epsReal','epsImag','tanDelta'].includes(cb.value);
+                cb.checked = ['s11','frequency','depth','moisture','epsReal','epsImag','tanDelta'].includes(cb.value) || (hasS21File && cb.value === 's21');
               });
               renderPHTable();
               renderPHSourceList();
@@ -3972,7 +3973,8 @@
       phResults=null;phPermittivityReady=false;phEmpiricalPHReady=false;clearPHCharts();
       const pb=document.getElementById('ph-run-models-btn');if(pb)pb.disabled=true;
       renderPHFeatureList();
-      document.querySelectorAll('#ph-feature-list input').forEach(cb=>{cb.checked=['s11','s21','frequency','depth','moisture','epsReal','epsImag','tanDelta'].includes(cb.value);});
+      const hasS21Viewer = phRows.some(r => phNum(r.s21) != null);
+      document.querySelectorAll('#ph-feature-list input').forEach(cb=>{cb.checked=['s11','frequency','depth','moisture','epsReal','epsImag','tanDelta'].includes(cb.value) || (hasS21Viewer && cb.value === 's21');});
       renderPHTable(); renderPHSourceList();
       const mode = importAll ? `+${newRows.length} pontos de frequência` : `+${newRows.length} amostra(s) (1 por arquivo no Viewer)`;
       setPHStatus(mode+`. Total na tabela: ${phRows.length}. Pode adicionar mais. Use “Limpar dados” para recomeçar.`,'ok');
@@ -4025,10 +4027,24 @@
       }
       if(rows.some(r=>phNum(r.epsReal)==null||phNum(r.epsImag)==null)){setPHStatus('Há amostras válidas para pH sem ε′/ε″ calculados. Volte à etapa 2 e execute o cálculo de permissividade.','warn');return;}
       const checked=phGetFeatures();
-      if(!checked.length){renderPHFeatureList();document.querySelectorAll('#ph-feature-list input').forEach(cb=>{cb.checked=['s11','s21','frequency','depth','moisture','epsReal','epsImag','tanDelta'].includes(cb.value);});}
-      const features=phGetFeatures(); const k=Math.max(2,Math.min(10,parseInt(document.getElementById('ph-folds').value)||5));
+      const hasS21Rows = rows.some(r => phNum(r.s21) != null);
+      if(!checked.length){renderPHFeatureList();document.querySelectorAll('#ph-feature-list input').forEach(cb=>{cb.checked=['s11','frequency','depth','moisture','epsReal','epsImag','tanDelta'].includes(cb.value) || (hasS21Rows && cb.value === 's21');});}
+      let features=phGetFeatures(); const k=Math.max(2,Math.min(10,parseInt(document.getElementById('ph-folds').value)||5));
       if(rows.length<k){setPHStatus(`São necessárias pelo menos ${k} amostras válidas com pH alvo.`,'warn');return;}
-      if(features.length<1){setPHStatus('Selecione pelo menos uma feature.','warn');return;}
+      // Ignorar automaticamente features completamente vazias (ex.: S21 ausente em arquivos .s1p ou medições de 1 porta)
+      const ignoredEmpty = [];
+      const usableFeatures = features.filter(f => {
+        const hasAny = rows.some(r => phNum(r[f]) != null);
+        if (!hasAny) { ignoredEmpty.push(f); return false; }
+        return true;
+      });
+      if (ignoredEmpty.length && usableFeatures.length) {
+        features = usableFeatures;
+        document.querySelectorAll('#ph-feature-list input').forEach(cb => {
+          if (ignoredEmpty.includes(cb.value)) cb.checked = false;
+        });
+      }
+      if(features.length<1){setPHStatus('Selecione pelo menos uma feature com dados válidos.','warn');return;}
       const missing=features.filter(f=>rows.some(r=>phNum(r[f])==null)); if(missing.length){setPHStatus((currentLang==='en'?('Missing feature values: '+missing.map(f=>PH_FEATURE_LABELS[f]||f).join(', ')+'. See the FAQ tab for help.'):('Há valores ausentes nas features: '+missing.map(f=>PH_FEATURE_LABELS[f]||f).join(', ')+'. Veja a aba Dúvidas / FAQ.')),'warn');return;}
       const opt={trees:parseInt(document.getElementById('ph-rf-trees').value)||100,depth:parseInt(document.getElementById('ph-rf-depth').value)||7,leaf:parseInt(document.getElementById('ph-rf-leaf').value)||2,C:phNum(document.getElementById('ph-svr-c').value)||100,eps:phNum(document.getElementById('ph-svr-eps').value)||0.05,gamma:phNum(document.getElementById('ph-svr-gamma').value)||0.1,seed:parseInt(document.getElementById('ph-seed').value)||42};
       setPHStatus(`Executando 5-fold: RFR + SVR em ${rows.length} amostras. Aguarde...`,'');
