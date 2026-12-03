@@ -4312,7 +4312,7 @@
           document.getElementById('ph-rfr-r2').textContent=fmtM(mr.r2);document.getElementById('ph-rfr-rmse').textContent=fmtM(mr.rmse);document.getElementById('ph-rfr-mae').textContent=fmtM(mr.mae);
           document.getElementById('ph-svr-r2').textContent=fmtM(ms.r2);document.getElementById('ph-svr-rmse').textContent=fmtM(ms.rmse);document.getElementById('ph-svr-mae').textContent=fmtM(ms.mae);
           renderPHCharts();
-          phRows.forEach((r,i)=>{r.rfrPrediction=cv.rfr[i];r.svrPrediction=cv.svr[i];r.fold=cv.fold[i];});renderPHTableWithPredictions();
+          let ptr=0;phRows.forEach(r=>{if(phNum(r.pH)!=null){r.rfrPrediction=cv.rfr[ptr];r.svrPrediction=cv.svr[ptr];r.fold=cv.fold[ptr];ptr++;}});renderPHTableWithPredictions();
           setPHStatus(`Five-fold concluído: ${rows.length} amostras, ${features.length} features. RFR R²=${mr.r2.toFixed(4)}; SVR R²=${ms.r2.toFixed(4)}.`,'ok');
         }catch(err){
           console.error('Erro em RFR/SVR/5-fold:',err);
@@ -4379,7 +4379,6 @@
       if (o.xmax == null) o.xmax = hi + pad;
       if (o.ymin == null) o.ymin = lo - pad;
       if (o.ymax == null) o.ymax = hi + pad;
-      const common = phChartBase(o);
       const parityData = [{ x: o.xmin, y: o.xmin }, { x: o.xmax, y: o.xmax }];
       const scatterPts = (pred) => y.map((v, i) => ({ x: v, y: pred[i] }))
         .filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
@@ -4396,7 +4395,7 @@
             { label: 'RFR Model (N=' + y.length + ')', data: scatterPts(r), borderWidth: o.lw, pointRadius: 5, pointHoverRadius: 7, backgroundColor: '#3b82f6', borderColor: '#2563eb' },
             { label: '1:1 Parity Line', data: parityData, type: 'line', borderColor: '#111827', borderDash: [7, 5], borderWidth: o.lw, pointRadius: 0 }
           ]},
-          options: common,
+          options: phChartBase(o),
           plugins: [phMetricsBoxPlugin(mr, '#2563eb')]
         });
       }
@@ -4408,7 +4407,7 @@
             { label: 'RFR — five-fold predictions', data: scatterPts(r), pointRadius: 5, backgroundColor: '#3b82f6', borderColor: '#2563eb' },
             { label: '1:1 Parity Line', data: parityData, type: 'line', borderColor: '#111827', borderDash: [7, 5], borderWidth: o.lw, pointRadius: 0 }
           ]},
-          options: common,
+          options: phChartBase(o),
           plugins: [phMetricsBoxPlugin(mr, '#2563eb')]
         });
       }
@@ -4420,7 +4419,7 @@
             { label: 'SVR — Gaussian kernel (N=' + y.length + ')', data: scatterPts(s), pointRadius: 5, backgroundColor: '#10b981', borderColor: '#059669' },
             { label: '1:1 Parity Line', data: parityData, type: 'line', borderColor: '#111827', borderDash: [7, 5], borderWidth: o.lw, pointRadius: 0 }
           ]},
-          options: common,
+          options: phChartBase(o),
           plugins: [phMetricsBoxPlugin(ms, '#059669')]
         });
       }
@@ -4444,6 +4443,10 @@
           }
         });
       }
+      requestAnimationFrame(() => {
+        [phRFRChart, phRFRParityChart, phSVRChart, phCompareChart].forEach(c => { if (c) c.resize(); });
+        if (phResSec) phResSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     }
     function applyPHChartOptions(){renderPHCharts();}
     function clearPHCharts(){[phRFRChart,phRFRParityChart,phSVRChart,phCompareChart].forEach(c=>{if(c)c.destroy();});phRFRChart=phRFRParityChart=phSVRChart=phCompareChart=null;const phResSec=document.getElementById('ph-results-section');if(phResSec)phResSec.style.display='none';}
@@ -5536,6 +5539,8 @@
 
     function renderWCCharts() {
       if (!wcResults) return;
+      [wcRFRChart, wcRFRParityChart, wcSVRChart, wcCompareChart].forEach(c => { if (c) c.destroy(); });
+      wcRFRChart = wcRFRParityChart = wcSVRChart = wcCompareChart = null;
       const wcResSec = document.getElementById('wc-results-section');
       if (wcResSec) wcResSec.style.display = 'grid';
       const o = wcChartOpts();
@@ -5544,7 +5549,6 @@
       const s = wcResults.cv.svr;
       const mr = wcResults.rfrMetrics;
       const ms = wcResults.svrMetrics;
-      clearWCCharts();
 
       const allV = [...y, ...r, ...s].filter(Number.isFinite);
       if (!allV.length) return;
@@ -5556,7 +5560,6 @@
       if (o.ymin == null) o.ymin = lo - pad;
       if (o.ymax == null) o.ymax = hi + pad;
 
-      const common = phChartBase(o);
       const parityData = [{ x: o.xmin, y: o.xmin }, { x: o.xmax, y: o.xmax }];
       const scatterPts = pred => y.map((v, i) => ({ x: v, y: pred[i] })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.y));
 
@@ -5572,7 +5575,7 @@
             { label: 'RFR Model θ (N=' + y.length + ')', data: scatterPts(r), borderWidth: o.lw, pointRadius: 5, pointHoverRadius: 7, backgroundColor: '#3b82f6', borderColor: '#2563eb' },
             { label: '1:1 Parity Line', data: parityData, type: 'line', borderColor: '#111827', borderDash: [7, 5], borderWidth: o.lw, pointRadius: 0 }
           ]},
-          options: common,
+          options: phChartBase(o),
           plugins: [phMetricsBoxPlugin(mr, '#2563eb')]
         });
       }
@@ -5583,7 +5586,7 @@
             { label: 'RFR — 5-fold predictions (θ)', data: scatterPts(r), pointRadius: 5, backgroundColor: '#3b82f6', borderColor: '#2563eb' },
             { label: '1:1 Parity Line', data: parityData, type: 'line', borderColor: '#111827', borderDash: [7, 5], borderWidth: o.lw, pointRadius: 0 }
           ]},
-          options: common,
+          options: phChartBase(o),
           plugins: [phMetricsBoxPlugin(mr, '#2563eb')]
         });
       }
@@ -5594,7 +5597,7 @@
             { label: 'SVR — Gaussian kernel θ (N=' + y.length + ')', data: scatterPts(s), pointRadius: 5, backgroundColor: '#10b981', borderColor: '#059669' },
             { label: '1:1 Parity Line', data: parityData, type: 'line', borderColor: '#111827', borderDash: [7, 5], borderWidth: o.lw, pointRadius: 0 }
           ]},
-          options: common,
+          options: phChartBase(o),
           plugins: [phMetricsBoxPlugin(ms, '#059669')]
         });
       }
@@ -5617,6 +5620,10 @@
           }
         });
       }
+      requestAnimationFrame(() => {
+        [wcRFRChart, wcRFRParityChart, wcSVRChart, wcCompareChart].forEach(c => { if (c) c.resize(); });
+        if (wcResSec) wcResSec.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      });
     }
 
     function applyWCChartOptions() { renderWCCharts(); }
