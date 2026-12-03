@@ -9,44 +9,248 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-zoom/2.0.1/chartjs-plugin-zoom.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
-  
   <style>
+
     :root {
-      --bg: #0b0e14;
-      --bg-elevated: #121620;
-      --panel: #161b26;
-      --panel-alt: #1c2331;
-      --border: #273043;
-      --border-hover: #3b4963;
-      --text: #e2e8f0;
-      --text-secondary: #94a3b8;
+      --bg: #080b12;
+      --bg-elevated: #0e121b;
+      --sidebar: #0c1018;
+      --panel: #141a26;
+      --panel-alt: #1a2232;
+      --border: #243044;
+      --border-hover: #3a4d6b;
+      --text: #e8eef7;
+      --text-secondary: #8b9bb4;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
+      --accent-soft: rgba(59, 130, 246, 0.12);
       --danger: #ef4444;
       --success: #10b981;
       --warning: #facc15;
-      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 28px rgba(0, 0, 0, 0.4);
+      --sidebar-w: 268px;
+      --radius: 12px;
+      --radius-sm: 8px;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
     body {
-      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #131a29 0%, var(--bg) 45%);
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
       color: var(--text);
       font-size: 14px;
       line-height: 1.55;
-      padding: 24px 28px 48px;
-      min-height: 100vh;
+      overflow: hidden;
     }
 
-    .app-container {
-      max-width: 1480px;
-      margin: 0 auto;
+    /* ===== APP SHELL ===== */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      width: 100%;
     }
+
+    /* ===== SIDEBAR ===== */
+    .sidebar {
+      width: var(--sidebar-w);
+      min-width: var(--sidebar-w);
+      background: var(--sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 100;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .sidebar-brand {
+      padding: 22px 20px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .sidebar-brand .logo-mark {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #3b82f6, #10b981);
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 0 16px rgba(59,130,246,0.35);
+    }
+    .sidebar-brand .logo-mark svg { width: 22px; height: 22px; }
+    .sidebar-brand h1 {
+      font-size: 17px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.3px;
+      line-height: 1.2;
+    }
+    .sidebar-brand .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .sidebar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-section-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #5a6a85;
+      padding: 12px 12px 6px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13.2px;
+      transition: all 0.18s ease;
+      border: 1px solid transparent;
+      user-select: none;
+      text-align: left;
+      background: transparent;
+      width: 100%;
+      font-family: inherit;
+    }
+    .nav-item:hover {
+      color: #fff;
+      background: rgba(255,255,255,0.04);
+    }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: #93c5fd;
+      border-color: rgba(59,130,246,0.35);
+    }
+    .nav-item .nav-icon {
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+    .nav-item.active .nav-icon { opacity: 1; }
+
+    .sidebar-footer {
+      padding: 14px 16px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .lang-switch {
+      display: flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .lang-btn {
+      flex: 1;
+      padding: 7px 10px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 12.5px;
+      transition: all 0.18s ease;
+    }
+    .lang-btn:hover { color: #fff; }
+    .lang-btn.active { background: var(--accent); color: white; }
+    .version-badge {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #7dd3fc;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.25);
+      padding: 5px 10px;
+      border-radius: 7px;
+      text-align: center;
+    }
+
+    /* ===== MAIN AREA ===== */
+    .main-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 24px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+    .menu-toggle {
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px; height: 38px;
+      border-radius: 9px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+    .page-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .page-subtitle {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 1px;
+    }
+
+    .content-scroll {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 20px 24px 40px;
+      background: radial-gradient(ellipse at top right, #10182a 0%, var(--bg) 50%);
+    }
+
+    /* ===== SHARED COMPONENTS (kept compatible) ===== */
+    .app-container { max-width: none; margin: 0; }
 
     h1 {
-      font-size: 26px;
+      font-size: 22px;
       font-weight: 700;
       color: #ffffff;
       letter-spacing: -0.3px;
@@ -55,716 +259,479 @@
       align-items: center;
       gap: 10px;
     }
-    .subtitle { color: var(--text-secondary); font-size: 14.5px; margin-bottom: 0; }
+    .subtitle { color: var(--text-secondary); font-size: 13.5px; margin-bottom: 0; }
 
-    /* Header / UI clean */
-    .app-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 18px 22px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      box-shadow: var(--shadow-sm);
-      margin-bottom: 20px;
-    }
-    .app-header-left { flex: 1; min-width: 240px; }
-    .app-header-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
+    .app-header { display: none; } /* replaced by sidebar + topbar */
+
     .brand-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+      width: 10px; height: 10px; border-radius: 50%;
       background: linear-gradient(135deg, var(--accent), var(--success));
       box-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
       flex-shrink: 0;
     }
-    .lang-switch {
-      display: flex;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 3px;
-      gap: 2px;
-    }
-    .lang-btn {
-      padding: 6px 13px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 12.5px;
-      transition: all 0.2s ease;
-    }
-    .lang-btn:hover { color: #fff; }
-    .lang-btn.active { background: var(--accent); color: white; }
-    .version-badge {
-      font-size: 12px;
-      font-weight: 600;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.12);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      padding: 6px 12px;
-      border-radius: 8px;
-    }
 
-    /* Navigation Tabs */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: var(--panel);
-      border-radius: 14px;
-      padding: 6px;
-      width: 100%;
-      margin-bottom: 22px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
-    }
+    /* Tabs (old horizontal) hidden — navigation is sidebar */
+    .tabs { display: none !important; }
 
-    .tab {
-      padding: 10px 18px;
-      border-radius: 9px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.2s ease;
-      font-size: 13.5px;
-      user-select: none;
-    }
-
-    .tab:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .tab.active {
-      background: var(--accent);
-      color: white;
-      box-shadow: 0 2px 10px rgba(59, 130, 246, 0.35);
-    }
-
-    /* Panels & Typography */
     .panel {
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px 24px;
-      margin-bottom: 22px;
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 18px;
       box-shadow: var(--shadow-sm);
     }
 
     .sec-label {
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: var(--text-secondary);
       text-transform: uppercase;
-      letter-spacing: 0.65px;
+      letter-spacing: 0.6px;
       margin-bottom: 10px;
       display: block;
     }
 
     .cfg-group-divider {
       grid-column: 1 / -1;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.7px;
+      letter-spacing: 0.65px;
       color: #93c5fd;
-      padding-top: 6px;
+      padding-top: 8px;
       border-top: 1px solid var(--border);
       margin-top: 4px;
     }
     .cfg-group-divider:first-child {
-      border-top: none;
-      padding-top: 0;
-      margin-top: 0;
+      border-top: none; padding-top: 0; margin-top: 0;
     }
 
     .config-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
       gap: 14px 16px;
       background: var(--panel-alt);
-      padding: 20px;
-      border-radius: 14px;
+      padding: 18px;
+      border-radius: 12px;
       border: 1px solid var(--border);
       border-left: 4px solid var(--accent);
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
 
-    .input-field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .input-field .sec-label {
-      margin-bottom: 0;
-      font-size: 11.5px;
-    }
+    .input-field { display: flex; flex-direction: column; gap: 6px; }
+    .input-field .sec-label { margin-bottom: 0; font-size: 11px; }
 
     input[type="number"], input[type="text"], select {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
+      padding: 9px 11px;
       border-radius: 8px;
       font-size: 13.5px;
       transition: border-color 0.2s, box-shadow 0.2s;
       width: 100%;
     }
-
     input:focus, select:focus {
       outline: none;
       border-color: var(--accent);
       box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
     }
 
-    /* Drop zone */
     .drop-zone {
       position: relative;
-      border: 2px dashed #3e4c66;
-      border-radius: 14px;
-      padding: 42px 24px;
+      border: 2px dashed #3a4a66;
+      border-radius: 12px;
+      padding: 36px 22px;
       text-align: center;
       cursor: pointer;
       transition: all 0.25s ease;
       background: rgba(11, 14, 20, 0.45);
     }
-
     .drop-zone:hover, .drop-zone.drag-over {
       border-color: var(--accent);
       background: rgba(59, 130, 246, 0.08);
     }
-
-    .drop-zone-title {
-      font-size: 15px;
-      font-weight: 600;
-      color: #f1f5f9;
-      margin-bottom: 6px;
-    }
-
-    .drop-zone-hint {
-      font-size: 12.5px;
-      color: var(--text-secondary);
-    }
-
-    .format-badges {
-      display: inline-flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 6px;
-      margin-top: 12px;
-    }
-
+    .drop-zone-title { font-size: 14.5px; font-weight: 600; color: #f1f5f9; margin-bottom: 6px; }
+    .drop-zone-hint { font-size: 12.5px; color: var(--text-secondary); }
+    .format-badges { display: inline-flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 12px; }
     .format-badge {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 6px;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      color: #cbd5e1;
-      font-family: monospace;
+      font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 6px;
+      background: var(--panel-alt); border: 1px solid var(--border); color: #cbd5e1; font-family: monospace;
     }
 
-    /* File Cards in Viewer */
     .file-card {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 12px;
-      padding: 14px 18px;
-      background: var(--panel-alt);
-      border-radius: 12px;
-      margin-bottom: 10px;
-      border: 1px solid var(--border);
-      transition: border-color 0.2s;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px;
+      padding: 13px 16px; background: var(--panel-alt); border-radius: 11px;
+      margin-bottom: 10px; border: 1px solid var(--border); transition: border-color 0.2s;
     }
     .file-card:hover { border-color: var(--border-hover); }
-
     .file-style-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px 14px;
-      width: 100%;
-      margin-top: 4px;
-      padding-top: 10px;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+      width: 100%; margin-top: 4px; padding-top: 10px;
       border-top: 1px solid rgba(42, 50, 66, 0.8);
-      font-size: 12px;
-      color: var(--text-secondary);
+      font-size: 12px; color: var(--text-secondary);
     }
-    .file-style-controls label {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      white-space: nowrap;
-    }
+    .file-style-controls label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .file-style-controls select,
     .file-style-controls input[type="number"] {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 5px 8px;
-      border-radius: 6px;
-      font-size: 12px;
-      width: auto;
-      min-width: 72px;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text);
+      padding: 5px 8px; border-radius: 6px; font-size: 12px; width: auto; min-width: 72px;
     }
     .file-style-controls input[type="number"] { width: 62px; }
     .file-style-controls input[type="checkbox"] {
-      width: 15px;
-      height: 15px;
-      accent-color: var(--accent);
-      cursor: pointer;
+      width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer;
     }
-
-    .order-actions {
-      display: flex;
-      gap: 4px;
-    }
-
+    .order-actions { display: flex; gap: 4px; }
     .btn-order {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      color: var(--text-secondary);
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-size: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.2s;
+      background: var(--bg); border: 1px solid var(--border); color: var(--text-secondary);
+      width: 28px; height: 28px; border-radius: 6px; cursor: pointer; font-size: 11px;
+      display: flex; align-items: center; justify-content: center; transition: all 0.2s;
     }
-
-    .btn-order:hover:not(:disabled) {
-      border-color: var(--accent);
-      color: white;
-    }
-
-    .btn-order:disabled {
-      opacity: 0.3;
-      cursor: not-allowed;
-    }
-
+    .btn-order:hover:not(:disabled) { border-color: var(--accent); color: white; }
+    .btn-order:disabled { opacity: 0.3; cursor: not-allowed; }
     .file-rename-input {
-      background: var(--bg) !important;
-      border: 1px solid var(--border) !important;
-      color: white !important;
-      padding: 6px 12px !important;
-      border-radius: 7px !important;
-      font-size: 13.5px !important;
-      font-weight: 500;
-      width: 240px !important;
+      background: var(--bg) !important; border: 1px solid var(--border) !important;
+      color: white !important; padding: 6px 12px !important; border-radius: 7px !important;
+      font-size: 13.5px !important; font-weight: 500; width: 240px !important;
     }
-
     .file-meta-tag {
-      color: var(--text-secondary);
-      font-size: 12px;
-      background: var(--bg);
-      padding: 3px 8px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
+      color: var(--text-secondary); font-size: 12px; background: var(--bg);
+      padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border);
     }
-
-    .color-picker-wrapper {
-      display: flex;
-      align-items: center;
-    }
-
+    .color-picker-wrapper { display: flex; align-items: center; }
     .color-picker {
-      -webkit-appearance: none;
-      -moz-appearance: none;
-      appearance: none;
-      background: transparent;
-      border: none;
-      width: 28px;
-      height: 28px;
-      cursor: pointer;
+      -webkit-appearance: none; -moz-appearance: none; appearance: none;
+      background: transparent; border: none; width: 28px; height: 28px; cursor: pointer;
     }
-
-    .color-picker::-webkit-color-swatch {
-      border-radius: 50%;
-      border: 2px solid var(--border);
-    }
-
-    .color-picker::-moz-color-swatch {
-      border-radius: 50%;
-      border: 2px solid var(--border);
-    }
-    
+    .color-picker::-webkit-color-swatch { border-radius: 50%; border: 2px solid var(--border); }
+    .color-picker::-moz-color-swatch { border-radius: 50%; border: 2px solid var(--border); }
     .btn-remove {
-      margin-left: auto;
-      background: rgba(239, 68, 68, 0.08);
-      border: 1px solid rgba(239, 68, 68, 0.45);
-      color: #fca5a5;
-      padding: 6px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 12.5px;
-      font-weight: 600;
-      transition: all 0.2s;
+      margin-left: auto; background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.45); color: #fca5a5;
+      padding: 6px 14px; border-radius: 8px; cursor: pointer;
+      font-size: 12.5px; font-weight: 600; transition: all 0.2s;
     }
-
     .btn-remove:hover { background: var(--danger); border-color: var(--danger); color: white; }
 
-    /* Charts & Controls */
     .chart-box {
-      position: relative;
-      width: 100%;
-      height: 490px;
-      margin: 16px 0 6px;
-      background: #ffffff;
-      border-radius: 12px;
-      padding: 16px;
-      border: 1px solid var(--border);
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
+      position: relative; width: 100%; height: 490px; margin: 16px 0 6px;
+      background: #ffffff; border-radius: 12px; padding: 16px;
+      border: 1px solid var(--border); box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.08);
     }
-
     .plotly-box {
-      background: var(--panel-alt) !important;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      overflow: hidden;
-      padding: 0;
+      background: var(--panel-alt) !important; border: 1px solid var(--border);
+      border-radius: 12px; overflow: hidden; padding: 0;
     }
 
     .control-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 14px;
-      margin-bottom: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 14px; margin-bottom: 14px;
     }
-
     .opt-group {
-      display: flex;
-      flex-wrap: wrap;
-      background: var(--bg);
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      gap: 4px;
+      display: flex; flex-wrap: wrap; background: var(--bg);
+      padding: 4px; border-radius: 10px; border: 1px solid var(--border); gap: 4px;
     }
-
     .opt-btn {
-      padding: 8px 16px;
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
-      border-radius: 7px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
-      transition: all 0.2s;
+      padding: 8px 15px; border: none; background: transparent;
+      color: var(--text-secondary); border-radius: 7px; cursor: pointer;
+      font-weight: 600; font-size: 13px; transition: all 0.2s;
     }
-
     .opt-btn:hover { color: #ffffff; }
     .opt-btn.active { background: var(--accent); color: white; }
 
     .table-container {
-      overflow-x: auto;
-      max-height: 540px;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      background: var(--panel-alt);
+      overflow-x: auto; max-height: 540px; border: 1px solid var(--border);
+      border-radius: 12px; background: var(--panel-alt);
     }
-
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
-    th, td { padding: 11px 14px; text-align: left; border-bottom: 1px solid var(--border); border-right: 1px solid rgba(42, 50, 66, 0.6); }
-    th { background: #21293a; position: sticky; top: 0; z-index: 10; color: #cbd5e1; font-weight: 600; }
+    th, td {
+      padding: 11px 14px; text-align: left;
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid rgba(42, 50, 66, 0.6);
+    }
+    th { background: #1c2436; position: sticky; top: 0; z-index: 10; color: #cbd5e1; font-weight: 600; }
     tbody tr:hover { background: rgba(59, 130, 246, 0.05); }
 
     .action-btn {
-      padding: 9px 16px;
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 13px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: all 0.2s;
-      white-space: nowrap;
+      padding: 9px 15px; background: var(--panel-alt); border: 1px solid var(--border);
+      color: var(--text); border-radius: 8px; cursor: pointer; font-weight: 600;
+      font-size: 13px; display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; transition: all 0.2s; white-space: nowrap;
     }
-
-    .action-btn:hover { border-color: var(--accent); background: #242e42; color: #fff; }
+    .action-btn:hover { border-color: var(--accent); background: #1f2a3d; color: #fff; }
 
     .selector-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 8px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 12px; margin-bottom: 8px;
     }
-
     .select-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 12px 14px;
-      background: var(--panel-alt);
-      border-radius: 10px;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      transition: all 0.2s;
-      font-weight: 500;
+      display: flex; align-items: center; gap: 10px; padding: 12px 14px;
+      background: var(--panel-alt); border-radius: 10px; cursor: pointer;
+      border: 1px solid var(--border); transition: all 0.2s; font-weight: 500;
     }
-
     .select-item:hover { border-color: var(--border-hover); }
     .select-item.checked { border-color: var(--accent); background: rgba(59, 130, 246, 0.12); color: #fff; }
     .select-item input { accent-color: var(--accent); width: 16px; height: 16px; }
 
     .export-input-group {
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      background: var(--bg);
-      padding: 6px 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      background: var(--bg); padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border);
     }
-    
     .export-input-group input {
-      border: none !important;
-      background: transparent !important;
-      color: white;
-      padding: 6px 8px;
-      font-size: 13px;
-      width: 185px !important;
-      box-shadow: none !important;
+      border: none !important; background: transparent !important; color: white;
+      padding: 6px 8px; font-size: 13px; width: 185px !important; box-shadow: none !important;
     }
 
-    /* Layout do painel 3D */
-    .grid-3d-layout {
-      display: grid;
-      grid-template-columns: 330px 1fr;
-      gap: 20px;
-    }
-    @media(max-width: 900px) {
-      .grid-3d-layout { grid-template-columns: 1fr; }
-    }
+    .grid-3d-layout { display: grid; grid-template-columns: 330px 1fr; gap: 20px; }
+    @media(max-width: 900px) { .grid-3d-layout { grid-template-columns: 1fr; } }
 
     .equation-card {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      margin-top: 12px;
-      font-family: monospace;
-      font-size: 13px;
-      color: var(--warning);
-      word-break: break-all;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px; margin-top: 12px; font-family: monospace; font-size: 13px;
+      color: var(--warning); word-break: break-all;
     }
 
-    /* Collapsible Headers */
     .collapse-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      cursor: pointer;
-      user-select: none;
-      margin-bottom: 0;
-      padding: 13px 18px;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      font-weight: 700;
-      font-size: 12.5px;
-      color: var(--text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.55px;
-      transition: all 0.2s;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; user-select: none; margin-bottom: 0; padding: 12px 16px;
+      background: var(--panel); border: 1px solid var(--border); border-radius: 11px;
+      font-weight: 700; font-size: 12px; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.5px; transition: all 0.2s;
     }
     .collapse-header:hover { border-color: var(--accent); color: white; }
     .collapse-header .chevron { transition: transform 0.2s; font-size: 12px; }
     .collapse-header.open { border-bottom-left-radius: 0; border-bottom-right-radius: 0; color: #e2e8f0; }
     .collapse-header.open .chevron { transform: rotate(180deg); }
     .collapse-body {
-      display: none;
-      margin-top: 0;
-      margin-bottom: 20px;
-      padding: 18px;
-      background: rgba(22, 27, 38, 0.65);
-      border: 1px solid var(--border);
-      border-top: none;
-      border-bottom-left-radius: 14px;
-      border-bottom-right-radius: 14px;
+      display: none; margin-top: 0; margin-bottom: 18px; padding: 16px;
+      background: rgba(20, 26, 38, 0.7); border: 1px solid var(--border);
+      border-top: none; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;
     }
     .collapse-body.open { display: block; }
 
     .chart-opts-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-      gap: 14px;
-      background: var(--panel-alt);
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent);
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 14px; background: var(--panel-alt); padding: 16px; border-radius: 12px;
+      border: 1px solid var(--border); border-left: 4px solid var(--accent);
     }
 
-    .updates-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    .updates-list { list-style: none; display: flex; flex-direction: column; gap: 14px; }
     .update-card {
-      background: var(--panel-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 18px 20px;
+      background: var(--panel-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px 20px;
     }
     .update-card h3 {
-      font-size: 15px;
-      color: white;
-      margin-bottom: 6px;
+      font-size: 15px; color: white; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .update-card .ver {
+      background: var(--accent); color: white; font-size: 11px;
+      padding: 2px 8px; border-radius: 6px; font-weight: 700;
+    }
+    .update-card .date { color: var(--text-secondary); font-size: 12px; margin-bottom: 10px; }
+    .update-card ul { margin-left: 18px; color: var(--text); font-size: 13.5px; }
+    .update-card li { margin-bottom: 4px; }
+
+    /* pH / WC modules — clean unified visual system */
+    .ml-flow-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .ml-flow-steps {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .ml-step-pill {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 14px;
+      transition: border-color 0.2s;
+    }
+    .ml-step-pill:hover { border-color: var(--border-hover); }
+    .ml-step-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #93c5fd;
+      font-weight: 700;
+      font-size: 12.5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .ml-step-pill strong {
+      display: block;
+      color: #f8fafc;
+      font-size: 13px;
+      margin-bottom: 2px;
+    }
+    .ml-step-pill span {
+      display: block;
+      color: var(--text-secondary);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+    .ml-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+      margin-top: 16px;
+    }
+    .ml-toolbar .action-btn {
+      padding: 9px 15px;
+    }
+    .ml-check-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      user-select: none;
+      transition: border-color 0.2s;
+    }
+    .ml-check-pill:hover { border-color: var(--border-hover); color: var(--text); }
+    .ml-check-pill input { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; }
+    .ml-target-toggle {
       display: flex;
       align-items: center;
       gap: 10px;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(16, 185, 129, 0.06);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 9px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 13px;
+      color: #a7f3d0;
     }
-    .update-card .ver {
-      background: var(--accent);
-      color: white;
-      font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 6px;
-      font-weight: 700;
+    .ml-target-toggle input { width: 16px; height: 16px; accent-color: #10b981; flex-shrink: 0; }
+    .ml-quick-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      margin: 14px 0;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--bg);
     }
-    .update-card .date {
-      color: var(--text-secondary);
+    .ml-quick-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 12px;
+    }
+    .ml-quick-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 4px 5px 4px 8px;
+      border-radius: 9px;
+    }
+    .ml-quick-group input {
+      background: transparent !important;
+      border: none !important;
+      color: #f8fafc !important;
+      padding: 5px 6px !important;
+      font-size: 12.5px !important;
+      width: 112px !important;
+      box-shadow: none !important;
+    }
+    .ml-quick-group input::placeholder { color: #64748b !important; }
+    .ml-quick-group .action-btn {
+      padding: 6px 11px;
       font-size: 12px;
-      margin-bottom: 10px;
+      background: var(--panel-alt);
     }
-    .update-card ul {
-      margin-left: 18px;
-      color: var(--text);
-      font-size: 13.5px;
+    .ml-section-hint {
+      color: var(--text-secondary);
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 0;
     }
-    .update-card li { margin-bottom: 4px; }
-
-    /* ==========================================
-       MÓDULO pH / MACHINE LEARNING
-       ========================================== */
-    .ph-kpi-grid {
-      display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin:15px 0;
+    .ml-accordion-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
     }
-    .ph-kpi { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:14px; }
+    .ml-accordion-stack .collapse-body {
+      margin-bottom: 0;
+    }
+    .ph-kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px; margin:16px 0; }
+    .ph-kpi { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:14px 16px; }
     .ph-kpi .k-label { color:var(--text-secondary); font-size:11px; text-transform:uppercase; letter-spacing:.5px; font-weight:700; }
     .ph-kpi .k-value { color:white; font-size:21px; font-weight:700; margin-top:4px; }
     .ph-formula-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:12px; }
     .ph-formula { background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:14px; }
     .ph-formula code { color:var(--warning); font-family:"Times New Roman",serif; font-size:15px; white-space:normal; }
-    .ph-note { color:var(--text-secondary); font-size:13px; line-height:1.55; margin-top:6px; }
-    .ph-chart-grid { display:grid; grid-template-columns:1fr; gap:20px; }
+    .ph-note { color:var(--text-secondary); font-size:13px; line-height:1.5; margin-top:4px; }
+    .ph-chart-grid { display:grid; grid-template-columns:1fr; gap:18px; }
     .ph-chart-title-row { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-    .ph-model-badge { display:inline-flex; padding:4px 9px; border-radius:7px; border:1px solid var(--border); background:var(--bg); font-size:11px; color:var(--text-secondary); font-weight:600; }
+    .ph-model-badge { display:inline-flex; padding:4px 9px; border-radius:7px; border:1px solid var(--border); background:var(--bg); font-size:11px; color:#93c5fd; font-weight:600; margin-left:8px; }
     .ph-data-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; }
-    .ph-feature-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:8px; }
-    .ph-feature-item { display:flex; align-items:center; gap:8px; padding:9px 10px; background:var(--bg); border:1px solid var(--border); border-radius:8px; font-size:12.5px; cursor:pointer; }
+    .ph-feature-list { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; }
+    .ph-feature-item { display:flex; align-items:center; gap:8px; padding:9px 11px; background:var(--bg); border:1px solid var(--border); border-radius:8px; font-size:12.5px; cursor:pointer; }
     .ph-feature-item input { accent-color:var(--accent); }
-    .ph-actions { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .ph-actions { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
     .ph-status { margin-top:12px; padding:11px 14px; border-radius:9px; background:var(--bg); border:1px solid var(--border); color:var(--text-secondary); font-size:13px; }
-    .ph-status.ok { border-color:rgba(16,185,129,.5); color:#a7f3d0; background:rgba(16,185,129,.06); }
-    .ph-status.warn { border-color:rgba(250,204,21,.5); color:#fde68a; background:rgba(250,204,21,.06); }
-    .ph-status.err { border-color:rgba(239,68,68,.5); color:#fecaca; background:rgba(239,68,68,.08); }
-    .ph-table-input { width:100%; min-width:82px; padding:6px 7px !important; font-size:12px !important; }
-    .ph-table-wrap { max-height:520px; overflow:auto; border:1px solid var(--border); border-radius:12px; }
-    .ph-table-wrap table { min-width:1050px; }
+    .ph-status.ok { border-color:rgba(16,185,129,.45); color:#a7f3d0; background:rgba(16,185,129,.07); }
+    .ph-status.warn { border-color:rgba(250,204,21,.45); color:#fde68a; background:rgba(250,204,21,.07); }
+    .ph-status.err { border-color:rgba(239,68,68,.45); color:#fecaca; background:rgba(239,68,68,.08); }
+    .ph-table-wrap { max-height:460px; overflow:auto; border:1px solid var(--border); border-radius:12px; background:var(--panel-alt); }
+    .ph-table-wrap table { min-width:960px; }
     .ph-table-wrap td, .ph-table-wrap th { white-space:nowrap; }
     .ph-small { font-size:11px; color:var(--text-secondary); }
-    .ph-guide { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-top:16px; }
-    .ph-step { position:relative; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:16px; min-height:130px; }
-    .ph-step-num { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--accent); color:#fff; font-weight:800; font-size:13px; margin-bottom:10px; }
-    .ph-step strong { display:block; color:#fff; font-size:14px; margin-bottom:6px; }
-    .ph-step span { color:var(--text-secondary); font-size:12.5px; line-height:1.5; }
-    .ph-required { margin-top:14px; padding:12px 14px; border:1px solid rgba(59,130,246,.35); background:rgba(59,130,246,.08); border-radius:10px; color:var(--text-secondary); font-size:12.5px; line-height:1.55; }
-    .ph-required strong { color:#fff; }
-    .ph-data-check { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
-    .ph-chip { display:inline-flex; align-items:center; padding:4px 8px; border-radius:6px; background:#111827; border:1px solid var(--border); color:#dbeafe; font-size:11px; }
-    .ph-main-action { font-size:13.5px; font-weight:700; padding:10px 16px; border-color:var(--accent); background:rgba(59,130,246,.14); color:#fff; }
-    .ph-main-action:hover:not(:disabled) { background:var(--accent); }
-    .ph-main-action:disabled { opacity:.45; cursor:not-allowed; filter:grayscale(.35); }
-    .ph-calc-box { margin:14px 0 16px; padding:16px; border:1px solid var(--border); border-radius:12px; background:var(--bg); }
-    .ph-calc-grid { display:grid; grid-template-columns:1.2fr 1fr 1.7fr; gap:12px; align-items:end; }
-    .ph-calc-action-field .action-btn { width:100%; min-height:42px; }
-    @media (max-width:900px){ .ph-calc-grid{grid-template-columns:1fr;} }
-    .ph-sample-btn { border-color:rgba(16,185,129,.45); }
-    .ph-edit-tools { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin:10px 0; padding:10px 12px; border:1px dashed var(--border); border-radius:9px; background:#0b0e14; color:var(--text-secondary); font-size:12px; }
-    .ph-table-input { min-width:92px; background:#1e2533 !important; color:#f1f5f9 !important; border:1px solid #475569 !important; }
-    .ph-table-input:focus { outline:2px solid rgba(59,130,246,.55); outline-offset:-2px; background:#243044 !important; color:#ffffff !important; }
-    .ph-table-input::selection { background:#3b82f6; color:#ffffff; }
-    .ph-table-input::-moz-selection { background:#3b82f6; color:#ffffff; }
-    .ph-fill-input {
-      background:#ffffff !important;
-      color:#0f172a !important;
-      border:1px solid #94a3b8 !important;
-      border-radius:8px !important;
-      padding:8px 10px !important;
-      font-size:13px !important;
-      font-weight:600;
-      min-width:100px;
-      width:125px !important;
-    }
-    .ph-fill-input:focus {
-      outline:2px solid #3b82f6 !important;
-      outline-offset:0;
-      background:#f8fafc !important;
-      color:#0f172a !important;
-      border-color:#3b82f6 !important;
-    }
-    .ph-fill-input::selection { background:#3b82f6; color:#ffffff; }
-    .ph-fill-input::-moz-selection { background:#3b82f6; color:#ffffff; }
-    .ph-fill-input::placeholder { color:#64748b !important; opacity:1; font-weight:500; }
+    .ph-chip { display:inline-flex; align-items:center; padding:4px 9px; border-radius:6px; background:var(--bg); border:1px solid var(--border); color:#cbd5e1; font-size:11.5px; font-family:monospace; }
+    .ph-main-action { font-size:13.5px; font-weight:700; padding:10px 18px; border-color:var(--accent); background:var(--accent); color:#fff; }
+    .ph-main-action:hover:not(:disabled) { background:var(--accent-hover); border-color:var(--accent-hover); }
+    .ph-main-action:disabled { opacity:.45; cursor:not-allowed; background:var(--panel-alt); border-color:var(--border); color:var(--text-secondary); }
+    .ph-calc-box { margin:14px 0 16px; padding:16px 18px; border:1px solid var(--border); border-left:4px solid var(--accent); border-radius:12px; background:var(--panel-alt); }
+    .ph-calc-grid { display:grid; grid-template-columns:1.2fr 1fr 1.6fr; gap:14px; align-items:end; }
+    .ph-calc-action-field .action-btn { width:100%; min-height:40px; }
+    @media (max-width:900px){ .ph-calc-grid{grid-template-columns:1fr;} .ml-flow-steps{grid-template-columns:1fr 1fr;} }
+    @media (max-width:600px){ .ml-flow-steps{grid-template-columns:1fr;} }
+    .ph-sample-btn { border-color:rgba(16,185,129,.45); color:#a7f3d0; }
+    .ph-table-input { width:100%; min-width:88px; background:var(--bg) !important; color:var(--text) !important; border:1px solid var(--border) !important; padding:6px 8px !important; border-radius:6px !important; font-size:12.5px !important; }
+    .ph-table-input:focus { border-color:var(--accent) !important; box-shadow:0 0 0 2px rgba(59,130,246,.2); }
     .ph-coeff-box {
-      margin:14px 0 16px;
-      padding:16px;
-      border:1px solid rgba(250,204,21,.35);
-      border-radius:12px;
-      background:rgba(250,204,21,.06);
+      margin:14px 0 0; padding:16px 18px; border:1px solid var(--border);
+      border-left:4px solid var(--warning); border-radius:12px; background:var(--panel-alt);
     }
     .ph-coeff-box .sec-label { color:#fde68a; margin-bottom:6px; }
-    .ph-coeff-box .ph-note { margin-bottom:12px; }
     .ph-coeff-box code { color:var(--warning); }
-    .ph-coeff-box .ph-data-grid { margin-top:4px; }
-    .ph-coeff-box input[type="number"] {
-      background:#0f1117 !important;
-      color:#fef9c3 !important;
-      border:1px solid #a16207 !important;
-      font-weight:600;
-    }
-    .ph-coeff-box input[type="number"]:focus {
-      border-color:#facc15 !important;
-      outline:2px solid rgba(250,204,21,.4);
-    }
-    .ph-table-wrap th { position:sticky; top:0; z-index:2; background:#111827; }
-    .ph-advanced-note { color:var(--text-secondary); font-size:12px; margin:0 0 14px; line-height:1.5; }
+    .ph-table-wrap th { position:sticky; top:0; z-index:2; background:#1c2436; }
+    .ph-advanced-note { color:var(--text-secondary); font-size:12.5px; margin:0 0 14px; line-height:1.5; }
     .ph-results-note { margin:0; color:var(--text-secondary); font-size:13px; line-height:1.5; }
-    @media(max-width:900px){ .ph-guide{grid-template-columns:1fr 1fr;} .ph-data-grid{grid-template-columns:1fr 1fr;} }
-    @media(max-width:600px){ .ph-guide{grid-template-columns:1fr;} body{padding: 14px;} }
 
     .ph-modal-overlay {
       display:none; position:fixed; inset:0; z-index:9999;
-      background:rgba(0,0,0,.65); align-items:center; justify-content:center;
-      padding:20px;
+      background:rgba(0,0,0,.65); align-items:center; justify-content:center; padding:20px;
     }
     .ph-modal-overlay.open { display:flex; }
     .ph-modal {
@@ -783,183 +750,239 @@
       background:var(--panel-alt); border:1px solid var(--border); border-radius:10px;
       padding:13px 16px; margin-bottom:10px;
     }
-    .ph-faq summary {
-      cursor:pointer; color:#fff; font-weight:600; font-size:14px;
-    }
+    .ph-faq summary { cursor:pointer; color:#fff; font-weight:600; font-size:14px; }
     .ph-faq .faq-body { color:var(--text-secondary); font-size:13.5px; line-height:1.55; margin-top:10px; }
     .ph-faq .faq-body code { color:var(--warning); }
     .ph-source-chip {
-      display:inline-flex; align-items:center; gap:8px;
-      padding:8px 12px; background:var(--panel-alt); border:1px solid var(--border);
-      border-radius:10px; font-size:12.5px;
+      display:inline-flex; align-items:center; gap:10px;
+      padding:7px 12px; background:var(--panel-alt); border:1px solid var(--border);
+      border-radius:9px; font-size:12.5px;
     }
+
+    /* Mobile sidebar */
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 90;
+    }
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0;
+        transform: translateX(-100%);
+        box-shadow: none;
+      }
+      .sidebar.open {
+        transform: translateX(0);
+        box-shadow: 8px 0 32px rgba(0,0,0,0.5);
+      }
+      .sidebar-backdrop.open { display: block; }
+      .menu-toggle { display: inline-flex; }
+      .content-scroll { padding: 14px 14px 32px; }
+    }
+
+    /* Scrollbar polish */
+    .content-scroll::-webkit-scrollbar,
+    .sidebar-nav::-webkit-scrollbar { width: 8px; }
+    .content-scroll::-webkit-scrollbar-track,
+    .sidebar-nav::-webkit-scrollbar-track { background: transparent; }
+    .content-scroll::-webkit-scrollbar-thumb,
+    .sidebar-nav::-webkit-scrollbar-thumb {
+      background: #2a364c; border-radius: 8px;
+    }
+    .content-scroll::-webkit-scrollbar-thumb:hover,
+    .sidebar-nav::-webkit-scrollbar-thumb:hover { background: #3b4d66; }
+
+
+    /* ===== Settings Drawer (overlay) ===== */
+    .settings-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 9999;
+      backdrop-filter: blur(2px);
+    }
+    .settings-backdrop.open { display: block; }
+
+    .settings-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(560px, 100vw);
+      height: 100vh;
+      background: #0e131c;
+      border-left: 1px solid var(--border);
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: -12px 0 40px rgba(0,0,0,0.45);
+    }
+    .settings-drawer.open {
+      transform: translateX(0) !important;
+    }
+    .settings-drawer-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-elevated);
+      flex-shrink: 0;
+    }
+    .settings-drawer-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #fff;
+      letter-spacing: -0.2px;
+    }
+    .settings-drawer-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+    .settings-close {
+      width: 34px; height: 34px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 15px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+      flex-shrink: 0;
+    }
+    .settings-close:hover {
+      color: #fff;
+      border-color: var(--accent);
+      background: rgba(59,130,246,0.12);
+    }
+    .settings-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 18px 32px;
+    }
+    .settings-drawer-body .config-bar {
+      margin-bottom: 0;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    }
+    .settings-drawer-body::-webkit-scrollbar { width: 8px; }
+    .settings-drawer-body::-webkit-scrollbar-thumb {
+      background: #2a364c; border-radius: 8px;
+    }
+
   </style>
 </head>
 <body>
+<div class="app-shell">
+  <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
 
-<div class="app-container">
-  <div class="app-header">
-    <div class="app-header-left">
-      <h1><span class="brand-dot"></span><span data-i18n="appTitle">S11, S21 & Analisador de Permissividade</span></h1>
-      <p class="subtitle" data-i18n="appSubtitle">S11/S21 + modelos de permissividade para solo & Machine Learning</p>
+  <aside class="sidebar" id="app-sidebar">
+    <div class="sidebar-brand">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round">
+          <path d="M3 14 Q7 6 11 14 T19 10"/>
+          <path d="M3 18 Q8 18 11 10 T19 16" opacity="0.85"/>
+          <circle cx="11" cy="10" r="1.6" fill="#facc15" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <h1>S-Analyst</h1>
+        <div class="brand-sub">S11 · S21 · Permissividade</div>
+      </div>
     </div>
-    <div class="app-header-right">
-      <span class="version-badge">v2.8.2</span>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Configuração</div>
+
+      <button type="button" class="nav-item" id="btn-open-settings" onclick="openSettings(); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </span>
+        <span data-i18n="cfgTitle">Parâmetros do modelo</span>
+      </button>
+
+
+      <div class="nav-section-label">Análise</div>
+      <button type="button" class="nav-item active" id="btn-tab-viewer" onclick="setTab('viewer'); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>
+        </span>
+        <span data-i18n="tabViewer">Visualizador Individual</span>
+      </button>
+      <button type="button" class="nav-item" id="btn-tab-average" onclick="setTab('average'); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V5M4 19h16M8 15v4M12 11v8M16 7v12"/></svg>
+        </span>
+        <span data-i18n="tabAverage">Média de Amostras</span>
+      </button>
+      <button type="button" class="nav-item" id="btn-tab-moisture" onclick="setTab('moisture'); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c-3 5-6 8-6 11a6 6 0 0012 0c0-3-3-6-6-11z"/></svg>
+        </span>
+        <span data-i18n="tabMoisture">Moisture % × ε'</span>
+      </button>
+      <button type="button" class="nav-item" id="btn-tab-3d" onclick="setTab('3d'); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 5v8l-9 5-9-5V8l9-5z"/><path d="M12 12l9-5M12 12v10M12 12L3 7"/></svg>
+        </span>
+        <span data-i18n="tab3d">Ajuste de Superfície 3D</span>
+      </button>
+
+      <div class="nav-section-label">Machine Learning</div>
+      <button type="button" class="nav-item" id="btn-tab-ph" onclick="setTab('ph'); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9 12h6M12 9v6"/></svg>
+        </span>
+        <span data-i18n="tabPH">Estudo de pH / ML</span>
+      </button>
+      <button type="button" class="nav-item" id="btn-tab-wc" onclick="setTab('wc'); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 16a5 5 0 0110 0M12 3v7"/><circle cx="12" cy="17" r="1"/></svg>
+        </span>
+        <span data-i18n="tabWC">Umidade θ / ML</span>
+      </button>
+
+      <div class="nav-section-label">Ajuda</div>
+      <button type="button" class="nav-item" id="btn-tab-faq" onclick="setTab('faq'); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 2-2.5 4M12 17h.01"/></svg>
+        </span>
+        <span data-i18n="tabFAQ">Dúvidas / FAQ</span>
+      </button>
+      <button type="button" class="nav-item" id="btn-tab-updates" onclick="setTab('updates'); closeSidebar();">
+        <span class="nav-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 0114.9-4M20 12a8 8 0 01-14.9 4"/><path d="M19 5v5h-5M5 19v-5h5"/></svg>
+        </span>
+        <span data-i18n="tabUpdates">Updates</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
       <div class="lang-switch" title="Language / Idioma">
         <button type="button" class="lang-btn active" id="lang-pt" onclick="setLanguage('pt')">PT</button>
         <button type="button" class="lang-btn" id="lang-en" onclick="setLanguage('en')">EN</button>
       </div>
+      <div class="version-badge">v2.8.2</div>
     </div>
-  </div>
+  </aside>
 
-  <div class="collapse-header open" id="cfg-toggle" onclick="toggleCollapse('cfg')">
-    <span data-i18n="cfgTitle">Parâmetros do modelo &amp; eixos</span>
-    <span class="chevron">▼</span>
-  </div>
-  <div class="collapse-body open" id="cfg-body">
-    <div class="config-bar">
-      <div class="cfg-group-divider" data-i18n="cfgModelGroup">Modelo Dielétrico &amp; Propriedades do Solo</div>
-      <div class="input-field">
-        <label class="sec-label">Modelo de Permissividade</label>
-        <select id="perm-model" onchange="syncAndRecalculate(); updateModelHints()">
-          <option value="topp" selected>Topp (empírico)</option>
-          <option value="refractive">Mistura Refrativa (CRIM)</option>
-          <option value="linear">Linear (ε_d + θ·ε_ω)</option>
-        </select>
+  <div class="main-area">
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="menu-toggle" id="menu-toggle" onclick="toggleSidebar()" aria-label="Menu">☰</button>
+        <div>
+          <div class="page-title" id="page-title">Visualizador Individual</div>
+          <div class="page-subtitle" id="page-subtitle" data-i18n="appSubtitle">S11/S21 + modelos de permissividade para solo & Machine Learning</div>
+        </div>
       </div>
-      <div class="input-field">
-        <label class="sec-label">θ padrão (novas amostras)</label>
-        <input type="number" id="soil-theta" value="0.20" step="0.01" min="0" max="1" title="Valor inicial de θ ao carregar um novo arquivo. Cada amostra tem o seu próprio θ editável na lista.">
-      </div>
-      <div class="input-field" id="field-rhob">
-        <label class="sec-label">ρ_b — Densidade aparente (g/cm³)</label>
-        <input type="number" id="soil-rhob" value="1.40" step="0.01" oninput="syncAndRecalculate()">
-      </div>
-      <div class="input-field" id="field-rhos">
-        <label class="sec-label">ρ_s — Densidade de partícula (g/cm³)</label>
-        <input type="number" id="soil-rhos" value="2.65" step="0.01" oninput="syncAndRecalculate()">
-      </div>
-      <div class="input-field" id="field-eps">
-        <label class="sec-label">ε_s / ε_d — Solo seco (real)</label>
-        <input type="number" id="soil-eps" value="4.70" step="0.1" oninput="syncAndRecalculate()">
-      </div>
-      <div class="input-field" id="field-sigma">
-        <label class="sec-label">σ_s — Condutividade (S/m)</label>
-        <input type="number" id="soil-sigma" value="0.05" step="0.001" oninput="syncAndRecalculate()">
-      </div>
-      <div class="input-field" id="field-temp">
-        <label class="sec-label">Temp. água (°C) — Debye</label>
-        <input type="number" id="soil-temp" value="20" step="1" oninput="syncAndRecalculate()">
-      </div>
-      <div class="input-field" id="field-topp-a">
-        <label class="sec-label">Topp a (constante)</label>
-        <input type="number" id="topp-a" value="3.03" step="0.01" oninput="syncAndRecalculate()">
-      </div>
-      <div class="input-field" id="field-topp-b">
-        <label class="sec-label">Topp b (θ)</label>
-        <input type="number" id="topp-b" value="9.3" step="0.1" oninput="syncAndRecalculate()">
-      </div>
-      <div class="input-field" id="field-topp-c">
-        <label class="sec-label">Topp c (θ²)</label>
-        <input type="number" id="topp-c" value="146" step="1" oninput="syncAndRecalculate()">
-      </div>
-      <div class="input-field" id="field-topp-d">
-        <label class="sec-label">Topp d (θ³)</label>
-        <input type="number" id="topp-d" value="-76.7" step="0.1" oninput="syncAndRecalculate()">
-      </div>
+    </header>
 
-      <div class="cfg-group-divider" data-i18n="cfgAxisGroup">Limites dos Eixos (Frequência, S11 e S21)</div>
-      <div class="input-field">
-        <label class="sec-label">Freq Mínima (GHz)</label>
-        <input type="number" id="freq-min" placeholder="Mínimo" step="0.1" oninput="updateCharts()">
-      </div>
-      <div class="input-field">
-        <label class="sec-label">Freq Máxima (GHz)</label>
-        <input type="number" id="freq-max" placeholder="Máximo" step="0.1" oninput="updateCharts()">
-      </div>
-      <div class="input-field">
-        <label class="sec-label">S11 Mínimo (dB)</label>
-        <input type="number" id="s11-min" placeholder="Mínimo" step="0.1" oninput="updateCharts()">
-      </div>
-      <div class="input-field">
-        <label class="sec-label">S11 Máximo (dB)</label>
-        <input type="number" id="s11-max" placeholder="Máximo" step="0.1" oninput="updateCharts()">
-      </div>
-      <div class="input-field">
-        <label class="sec-label">S21 Mínimo (dB)</label>
-        <input type="number" id="s21-min" placeholder="Mínimo" step="0.1" oninput="updateCharts()">
-      </div>
-      <div class="input-field">
-        <label class="sec-label" data-i18n="s21Max">S21 Máximo (dB)</label>
-        <input type="number" id="s21-max" placeholder="Máximo" step="0.1" oninput="updateCharts()">
-      </div>
-    </div>
-
-    <div class="collapse-header" id="chartopt-toggle" onclick="toggleCollapse('chartopt')" style="margin-top:12px">
-      <span data-i18n="chartOptsTitle">Opções dos gráficos (eixos, fonte, legenda)</span>
-      <span class="chevron">▼</span>
-    </div>
-    <div class="collapse-body" id="chartopt-body" style="margin-bottom:0">
-      <div class="chart-opts-grid">
-        <div class="input-field">
-          <label class="sec-label" data-i18n="optXTitle">Título eixo X</label>
-          <input type="text" id="opt-x-title" placeholder="auto" oninput="applyChartOptions()">
-        </div>
-        <div class="input-field">
-          <label class="sec-label" data-i18n="optYTitle">Título eixo Y</label>
-          <input type="text" id="opt-y-title" placeholder="auto" oninput="applyChartOptions()">
-        </div>
-        <div class="input-field">
-          <label class="sec-label" data-i18n="optTitleSize">Tamanho título eixos</label>
-          <input type="number" id="opt-title-size" value="13" min="8" max="28" step="1" oninput="applyChartOptions()">
-        </div>
-        <div class="input-field">
-          <label class="sec-label" data-i18n="optTickSize">Tamanho números (ticks)</label>
-          <input type="number" id="opt-tick-size" value="12" min="8" max="24" step="1" oninput="applyChartOptions()">
-        </div>
-        <div class="input-field">
-          <label class="sec-label" data-i18n="optLegendPos">Posição da legenda</label>
-          <select id="opt-legend-pos" onchange="applyChartOptions()">
-            <option value="top">Top</option>
-            <option value="bottom">Bottom</option>
-            <option value="left">Left</option>
-            <option value="right">Right</option>
-            <option value="none">None</option>
-          </select>
-        </div>
-        <div class="input-field">
-          <label class="sec-label" data-i18n="optFont">Fonte</label>
-          <select id="opt-font" onchange="applyChartOptions()">
-            <option value="Segoe UI">Segoe UI</option>
-            <option value="Arial">Arial</option>
-            <option value="Helvetica">Helvetica</option>
-            <option value="Times New Roman">Times New Roman</option>
-            <option value="Courier New">Courier New</option>
-            <option value="Georgia">Georgia</option>
-          </select>
-        </div>
-        <div class="input-field">
-          <label class="sec-label" data-i18n="optLegendSize">Tamanho legenda</label>
-          <input type="number" id="opt-legend-size" value="12" min="8" max="20" step="1" oninput="applyChartOptions()">
-        </div>
-        <div class="input-field">
-          <label class="sec-label" data-i18n="optLineWidth">Espessura da linha</label>
-          <input type="number" id="opt-line-width" value="2" min="1" max="6" step="0.5" oninput="applyChartOptions()">
-        </div>
-      </div>
-    </div>
-  </div><!-- end cfg-body -->
-
-  <div class="tabs">
-    <div class="tab active" id="btn-tab-viewer" onclick="setTab('viewer')" data-i18n="tabViewer">Visualizador Individual</div>
-    <div class="tab" id="btn-tab-average" onclick="setTab('average')" data-i18n="tabAverage">Média de Amostras</div>
-    <div class="tab" id="btn-tab-moisture" onclick="setTab('moisture')" data-i18n="tabMoisture">Moisture % × ε'</div>
-    <div class="tab" id="btn-tab-3d" onclick="setTab('3d')" data-i18n="tab3d">Ajuste de Superfície 3D</div>
-    <div class="tab" id="btn-tab-ph" onclick="setTab('ph')" data-i18n="tabPH">Estudo de pH / ML</div>
-    <div class="tab" id="btn-tab-wc" onclick="setTab('wc')" data-i18n="tabWC">Umidade θ / ML</div>
-    <div class="tab" id="btn-tab-faq" onclick="setTab('faq')" data-i18n="tabFAQ">Dúvidas / FAQ</div>
-    <div class="tab" id="btn-tab-updates" onclick="setTab('updates')" data-i18n="tabUpdates">Updates</div>
-  </div>
+    <div class="content-scroll">
+      <div class="app-container">
+  
 
   <div id="tab-viewer">
     <div class="panel">
@@ -1135,56 +1158,63 @@
   </div>
 
   <div id="tab-ph" style="display:none">
+    <!-- Etapa 1: Importação -->
     <div class="panel">
-      <div class="control-row">
+      <div class="ml-flow-header">
         <div>
-          <span class="sec-label" data-i18n="phTitle">Estudo de pH por Microwave Sensor + Machine Learning</span>
-          <div class="ph-note">Fluxo automático: <strong>S1P/S2P → Topp → ε′/ε″/tanδ → RFR/SVR → gráficos</strong>. Você só precisa informar os dados experimentais que o arquivo não possui.</div>
+          <span class="sec-label" style="margin-bottom:4px;" data-i18n="phTitle">1. Importação de Dados — Estudo de pH / ML</span>
+          <p class="ml-section-hint">Importe suas amostras (CSV, Excel ou Touchstone) e gere os modelos RFR e SVR com validação cruzada 5-fold.</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="ph-chip">S11 / S21 (dB)</span>
+          <span class="ph-chip">Freq (GHz)</span>
+          <span class="ph-chip">d (cm)</span>
+          <span class="ph-chip">pH (5,0–6,5)</span>
         </div>
       </div>
 
-      <div class="ph-guide">
-        <div class="ph-step"><div class="ph-step-num">1</div><strong>Prepare os dados</strong><span>Tenha as medições de S11, S21, frequência, profundidade e o pH medido em laboratório.</span></div>
-        <div class="ph-step"><div class="ph-step-num">2</div><strong>Importe o arquivo</strong><span>Use CSV, Excel (.xlsx/.xls) ou .xl. Se o arquivo tiver varredura de frequência, o sistema reduz para 1 amostra (~4,42 GHz).</span></div>
-        <div class="ph-step"><div class="ph-step-num">3</div><strong>Preencha o que falta</strong><span>Informe profundidade, umidade (θ) e pH medido. ε′, ε″ e tanδ são calculados automaticamente pelo mesmo modelo Topp do site.</span></div>
-        <div class="ph-step"><div class="ph-step-num">4</div><strong>Gere os gráficos</strong><span>Clique em <strong>Calcular Topp + gerar modelos</strong>. O programa faz os cálculos e executa RFR, SVR e 5-fold.</span></div>
+      <div class="ml-flow-steps">
+        <div class="ml-step-pill"><div class="ml-step-badge">1</div><div><strong>Importar</strong><span>CSV, Excel (.xlsx/.xls) ou .s1p/.s2p (1 amostra/arquivo).</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">2</div><div><strong>Calcular ε′ / ε″</strong><span>Informe a % de água e calcule a permissividade.</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">3</div><div><strong>Conferir alvo</strong><span>Verifique profundidade (cm) e pH medido na tabela.</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">4</div><div><strong>Treinar ML</strong><span>Execute RFR + SVR (5-fold) para visualizar os gráficos.</span></div></div>
       </div>
 
-      <div class="ph-required">
-        <strong>Formato recomendado para começar:</strong>
-        <div class="ph-data-check">
-          <span class="ph-chip">S11 (dB)</span><span class="ph-chip">S21 (dB)</span><span class="ph-chip">Frequência (GHz)</span><span class="ph-chip">Profundidade d (cm)</span><span class="ph-chip">pH medido</span>
-        </div>
-        <div style="margin-top:8px">Para as profundidades do seu estudo: <strong>50 g → 1,9–2,5 cm</strong> e <strong>100 g → 1,9–4,5 cm</strong>. Campos como ε′, ε″, σb, umidade e tanδ são opcionais e podem ser usados como features adicionais.</div>
-      </div>
-
-      <div class="ph-actions" style="margin-top:15px">
-        <button class="action-btn" onclick="downloadPHTemplate()">Baixar template CSV</button>
-        <button class="action-btn ph-sample-btn" onclick="downloadPHSample()">Baixar arquivo de exemplo</button>
-        <button class="action-btn" onclick="openPHFormatModal()" data-i18n="phImportExcel">Importar CSV / Excel / XL (vários)</button>
+      <div class="ml-toolbar">
+        <button class="action-btn" onclick="openPHFormatModal()" data-i18n="phImportExcel">Importar CSV / Excel</button>
         <button class="action-btn" onclick="document.getElementById('ph-touchstone-in').click()" data-i18n="phImportTouch">Importar S1P / S2P</button>
-        <button class="action-btn" onclick="loadPHFromViewer()" data-i18n="phUseViewer">Usar S1P/S2P do Viewer</button>
-        <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:#0b0e14;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12.5px;color:var(--text-secondary);">
-          <input type="checkbox" id="ph-import-all-freq" style="width:15px;height:15px;accent-color:var(--accent);">
-          Importar todos os pontos de frequência (não recomendado)
+        <button class="action-btn" onclick="loadPHFromViewer()" data-i18n="phUseViewer">Usar amostras do Viewer</button>
+        <button class="action-btn" onclick="downloadPHTemplate()">Template CSV</button>
+        <button class="action-btn ph-sample-btn" onclick="downloadPHSample()">Arquivo de exemplo</button>
+        <label class="ml-check-pill" title="Por padrão importa apenas o ponto de ressonância por arquivo">
+          <input type="checkbox" id="ph-import-all-freq">
+          Todos os pontos de frequência
         </label>
         <input id="ph-file-in" type="file" hidden multiple accept=".csv,.xlsx,.xls,.xl,.XLS,.XLSX,.XL" onchange="handlePHFile(this.files); this.value=''">
         <input id="ph-touchstone-in" type="file" hidden multiple accept=".s1p,.s2p,.S1P,.S2P" onchange="handlePHTouchstone(this.files); this.value=''">
       </div>
-      <div id="ph-source-list" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"></div>
-      <div class="ph-note" style="margin-top:10px"><strong>Touchstone:</strong> S1P → S11; S2P → S11 e S21. Por padrão o sistema importa <strong>1 amostra por arquivo</strong> (ponto de ressonância ≈ mínimo de S11 / 4,42 GHz), como no artigo (N≈98). <strong>Novas importações são adicionadas</strong> às amostras já existentes (não substituem). Não use “todos os pontos de frequência” para o ML — isso gera centenas de linhas com pH quase igual e o gráfico colapsa (R² negativo). Cada amostra precisa de um <strong>pH diferente</strong> (faixa 5,0–6,5).</div>
+      <div id="ph-source-list" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;"></div>
     </div>
 
+    <!-- Etapa 2: Dados & Permissividade -->
     <div class="panel">
       <div class="control-row">
-        <div><span class="sec-label">2. Dados das amostras</span><div class="ph-note">Primeiro informe a água da mistura e escolha o método de permissividade. O botão abaixo reaproveita <strong>exatamente os três métodos de ε′/ε″ já existentes no site</strong> e grava os resultados na planilha.</div></div>
-        <div class="ph-actions"><button class="action-btn" onclick="addPHRow()">+ Amostra</button><button class="action-btn" onclick="addPHRows(10)">+ 10 amostras</button><button class="action-btn" onclick="clearPHData()" data-i18n="phClearData">Limpar dados</button><button class="action-btn" onclick="togglePHAdvancedTable()">Campos avançados</button></div>
+        <div>
+          <span class="sec-label" style="margin-bottom:4px;">2. Amostras e Permissividade (ε′, ε″)</span>
+          <p class="ml-section-hint">Calcule ε′, ε″ e tanδ a partir da % de água e edite os campos experimentais na tabela abaixo.</p>
+        </div>
+        <div class="ph-actions">
+          <button class="action-btn" onclick="addPHRow()">+ Amostra</button>
+          <button class="action-btn" onclick="addPHRows(10)">+ 10 amostras</button>
+          <button class="action-btn" onclick="togglePHAdvancedTable()">Colunas avançadas</button>
+          <button class="action-btn" style="border-color:rgba(239,68,68,.45);color:#fca5a5;" onclick="clearPHData()" data-i18n="phClearData">Limpar dados</button>
+        </div>
       </div>
 
       <div class="ph-calc-box">
         <div class="ph-calc-grid">
           <div class="input-field">
-            <label class="sec-label">Método para ε′ e ε″</label>
+            <label class="sec-label">Método dielétrico</label>
             <select id="ph-perm-method">
               <option value="topp">Topp (empírico)</option>
               <option value="refractive">Mistura Refrativa (CRIM)</option>
@@ -1196,36 +1226,48 @@
             <input id="ph-water-percent" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 20">
           </div>
           <div class="input-field ph-calc-action-field">
-            <label class="sec-label">Cálculo</label>
+            <label class="sec-label">Processamento</label>
             <button id="ph-calc-perm-btn" class="action-btn ph-main-action" onclick="calculatePHPermittivity()">Calcular ε′, ε″ e preparar pH</button>
           </div>
         </div>
-        <label style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:#0b0e14;border:1px solid rgba(16,185,129,.35);border-radius:10px;cursor:pointer;user-select:none;">
-          <input type="checkbox" id="ph-use-empirical-as-target" checked style="width:18px;height:18px;accent-color:#10b981;">
-          <span style="color:#a7f3d0;font-size:13px;line-height:1.4"><strong>Usar pH empírico como pH medido</strong> — copia o valor calculado (a₀…a₆) para a coluna <em>pH medido</em>, que é o alvo do RFR/SVR. Desmarque se você já tiver pH de laboratório.</span>
+        <label class="ml-target-toggle">
+          <input type="checkbox" id="ph-use-empirical-as-target" checked>
+          <span><strong>Usar pH empírico como alvo (pH medido)</strong> — desmarque se já possuir pH medido em laboratório.</span>
         </label>
-        <div id="ph-perm-status" class="ph-status">Informe a % de água e clique no botão para preencher ε′/ε″.</div>
+        <div id="ph-perm-status" class="ph-status">Informe a % de água e clique em <strong>Calcular ε′, ε″ e preparar pH</strong>.</div>
       </div>
 
-      <div class="ph-edit-tools">
-        <div><strong>Edição rápida:</strong> clique numa célula e edite normalmente. Também é possível colar um bloco copiado do Excel.</div>
+      <div class="ml-quick-bar">
+        <div class="ml-quick-inputs">
+          <div class="ml-quick-group">
+            <input id="ph-fill-depth" placeholder="Profundidade (cm)">
+            <button class="action-btn" onclick="fillPHColumn('depth','ph-fill-depth')">Aplicar d</button>
+          </div>
+          <div class="ml-quick-group">
+            <input id="ph-fill-weight" placeholder="Massa (g)">
+            <button class="action-btn" onclick="fillPHColumn('weight','ph-fill-weight')">Aplicar massa</button>
+          </div>
+          <div class="ml-quick-group">
+            <input id="ph-fill-ph" placeholder="pH medido">
+            <button class="action-btn" onclick="fillPHColumn('pH','ph-fill-ph')">Aplicar pH</button>
+          </div>
+        </div>
         <div class="ph-actions">
-          <input id="ph-fill-depth" class="ph-fill-input" placeholder="Profundidade cm">
-          <button class="action-btn" onclick="fillPHColumn('depth','ph-fill-depth')">Aplicar d a todas</button>
-          <input id="ph-fill-weight" class="ph-fill-input" placeholder="Massa (g)">
-          <button class="action-btn" onclick="fillPHColumn('weight','ph-fill-weight')">Aplicar massa a todas</button>
-          <input id="ph-fill-ph" class="ph-fill-input" placeholder="pH medido">
-          <button class="action-btn" onclick="fillPHColumn('pH','ph-fill-ph')">Aplicar pH a todas</button>
-          <button class="action-btn" onclick="normalizePHIds()">Renumerar</button>
-          <button class="action-btn" style="border-color:rgba(16,185,129,.5);color:#a7f3d0" onclick="applyEmpiricalPHAsTarget()">Usar pH empírico → pH medido</button>
+          <button class="action-btn" onclick="normalizePHIds()">Renumerar IDs</button>
+          <button class="action-btn" style="border-color:rgba(16,185,129,.45);color:#a7f3d0;" onclick="applyEmpiricalPHAsTarget()">Copiar pH empírico → alvo</button>
         </div>
       </div>
+
       <div class="ph-table-wrap"><table id="ph-data-table"></table></div>
-      <div class="ph-note" style="margin-top:10px"><strong>Importante:</strong> os coeficientes a₀…a₆ abaixo já vêm preenchidos (calibração de exemplo, faixa pH 5,0–6,5). Ao calcular ε′/ε″ na etapa 2, a coluna <strong>pH calculado (artigo)</strong> é gerada automaticamente. Com a opção <strong>Usar pH empírico como pH medido</strong> marcada, o valor calculado vai direto para o alvo do RFR/SVR. Massa típica: 50&nbsp;g ou 100&nbsp;g; profundidade: 50&nbsp;g → 1,9–2,5&nbsp;cm · 100&nbsp;g → 1,9–4,5&nbsp;cm.</div>
 
       <div class="ph-coeff-box">
-        <div class="sec-label">Coeficientes a₀…a₆ da equação de pH (já preenchidos — edite se quiser)</div>
-        <div class="ph-note">Equação: <code>pH = a₀ + a₁·ε′ + a₂·ε″ + a₃·σ<sub>b</sub> + a₄·σ<sub>b</sub>·ε′ + a₅·σ<sub>s</sub> + a₆·T</code>. Valores de exemplo alinhados à faixa 5–6,5 do artigo (os números oficiais não foram publicados no texto).</div>
+        <div class="control-row" style="margin-bottom:8px;">
+          <div>
+            <span class="sec-label" style="margin-bottom:2px;">Coeficientes da Equação de pH (a₀…a₆)</span>
+            <div class="ph-note"><code>pH = a₀ + a₁·ε′ + a₂·ε″ + a₃·σ<sub>b</sub> + a₄·σ<sub>b</sub>·ε′ + a₅·σ<sub>s</sub> + a₆·T</code></div>
+          </div>
+          <button class="action-btn" onclick="resetPHCoefficients()">Restaurar padrão</button>
+        </div>
         <div class="ph-data-grid">
           <div class="input-field"><label class="sec-label">a₀</label><input id="ph-a0" type="number" step="any" value="4.80"></div>
           <div class="input-field"><label class="sec-label">a₁ (ε′)</label><input id="ph-a1" type="number" step="any" value="0.055"></div>
@@ -1235,169 +1277,190 @@
           <div class="input-field"><label class="sec-label">a₅ (σs)</label><input id="ph-a5" type="number" step="any" value="0.15"></div>
           <div class="input-field"><label class="sec-label">a₆ (T °C)</label><input id="ph-a6" type="number" step="any" value="0.020"></div>
         </div>
-        <div class="ph-actions" style="margin-top:12px">
-          <button class="action-btn" onclick="resetPHCoefficients()">Restaurar a₀…a₆ de exemplo</button>
-        </div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="collapse-header" id="ph-config-toggle" onclick="toggleCollapse('ph-config')">
-        <span>Avançado — features e parâmetros dos modelos</span><span class="chevron">▼</span>
-      </div>
-      <div class="collapse-body" id="ph-config-body">
-        <p class="ph-advanced-note">Para uma primeira análise, deixe a configuração padrão. As features recomendadas pelo artigo são S11, S21, frequência e profundidade; a frequência já representa a informação necessária para ω.</p>
-        <div class="sec-label">Features usadas pelos modelos</div>
-        <div id="ph-feature-list" class="ph-feature-list"></div>
-        <div class="sec-label" style="margin-top:20px">Coeficientes a₀…a₆</div>
-        <div class="ph-note">Os coeficientes da equação de pH ficam no <strong>bloco amarelo</strong> da seção “Dados das amostras”, já com valores padrão. Edite-os lá se precisar.</div>
-        <div class="sec-label" style="margin-top:20px">Parâmetros</div>
-        <div class="ph-data-grid">
-          <div class="input-field"><label class="sec-label">Folds</label><input id="ph-folds" type="number" value="5" min="2" max="10" step="1"></div>
-          <div class="input-field"><label class="sec-label">RFR — árvores</label><input id="ph-rf-trees" type="number" value="100" min="10" max="500" step="10"></div>
-          <div class="input-field"><label class="sec-label">RFR — profundidade máxima</label><input id="ph-rf-depth" type="number" value="7" min="1" max="20" step="1"></div>
-          <div class="input-field"><label class="sec-label">RFR — mínimo por folha</label><input id="ph-rf-leaf" type="number" value="2" min="1" max="20" step="1"></div>
-          <div class="input-field"><label class="sec-label">SVR — C</label><input id="ph-svr-c" type="number" value="100" min="0.01" step="0.5"></div>
-          <div class="input-field"><label class="sec-label">SVR — ε</label><input id="ph-svr-eps" type="number" value="0.05" min="0" step="0.01"></div>
-          <div class="input-field"><label class="sec-label">SVR — γ</label><input id="ph-svr-gamma" type="number" value="0.1" min="0.0001" step="0.01"></div>
-          <div class="input-field"><label class="sec-label">Seed</label><input id="ph-seed" type="number" value="42" step="1"></div>
-        </div>
-      </div>
-    </div>
-
+    <!-- Etapa 3: Treinamento e Validação -->
     <div class="panel">
       <div class="control-row">
-        <div><span class="sec-label">3. Executar análise</span><div class="ph-note">Depois de calcular ε′/ε″ na etapa 2, preencha profundidade e <strong>pH medido</strong> e execute RFR, SVR e 5-fold.</div></div>
-        <button id="ph-run-models-btn" class="action-btn ph-main-action" onclick="runPHModels()" disabled data-i18n="phRunModels">Gerar RFR + SVR + 5-fold</button>
+        <div>
+          <span class="sec-label" style="margin-bottom:4px;">3. Treinamento e Validação (RFR + SVR · 5-fold)</span>
+          <p class="ml-section-hint">Executa Random Forest Regression e Support Vector Regression com validação cruzada.</p>
+        </div>
+        <div class="ph-actions">
+          <button id="ph-run-models-btn" class="action-btn ph-main-action" onclick="runPHModels()" disabled data-i18n="phRunModels">Gerar RFR + SVR + 5-fold</button>
+          <button class="action-btn" onclick="exportPHPredictTable()" style="color:var(--success);">Exportar Excel</button>
+        </div>
       </div>
-      <div id="ph-status" class="ph-status">Aguardando dados experimentais.</div>
+      <div id="ph-status" class="ph-status">Aguardando cálculo de permissividade e dados experimentais.</div>
     </div>
 
-    <div class="panel">
-      <div class="control-row">
-        <div><span class="sec-label">4. Resultados</span><p class="ph-results-note">O gráfico principal é o <strong>RFR com validação 5-fold</strong>. Compare R², RMSE e MAE para avaliar o desempenho. Quanto mais próximos os pontos estiverem da linha 1:1, melhor a previsão.</p></div>
-        <div class="ph-actions"><button class="action-btn" onclick="exportPHPredictTable()" style="color:var(--success);">Exportar resultados Excel</button></div>
+    <!-- Configurações Avançadas (recolhidas por padrão) -->
+    <div class="ml-accordion-stack">
+      <div>
+        <div class="collapse-header" id="ph-config-toggle" onclick="toggleCollapse('ph-config')">
+          <span>Configurações avançadas — features e hiperparâmetros (RFR / SVR)</span><span class="chevron">▼</span>
+        </div>
+        <div class="collapse-body" id="ph-config-body">
+          <div class="sec-label">Features selecionadas</div>
+          <div id="ph-feature-list" class="ph-feature-list"></div>
+          <div class="sec-label" style="margin-top:18px">Hiperparâmetros</div>
+          <div class="ph-data-grid">
+            <div class="input-field"><label class="sec-label">Folds</label><input id="ph-folds" type="number" value="5" min="2" max="10" step="1"></div>
+            <div class="input-field"><label class="sec-label">RFR — árvores</label><input id="ph-rf-trees" type="number" value="100" min="10" max="500" step="10"></div>
+            <div class="input-field"><label class="sec-label">RFR — prof. máx.</label><input id="ph-rf-depth" type="number" value="7" min="1" max="20" step="1"></div>
+            <div class="input-field"><label class="sec-label">RFR — mín. folha</label><input id="ph-rf-leaf" type="number" value="2" min="1" max="20" step="1"></div>
+            <div class="input-field"><label class="sec-label">SVR — C</label><input id="ph-svr-c" type="number" value="100" min="0.01" step="0.5"></div>
+            <div class="input-field"><label class="sec-label">SVR — ε</label><input id="ph-svr-eps" type="number" value="0.05" min="0" step="0.01"></div>
+            <div class="input-field"><label class="sec-label">SVR — γ</label><input id="ph-svr-gamma" type="number" value="0.1" min="0.0001" step="0.01"></div>
+            <div class="input-field"><label class="sec-label">Seed</label><input id="ph-seed" type="number" value="42" step="1"></div>
+          </div>
+        </div>
       </div>
-    </div>
 
-    <div class="panel">
-      <div class="collapse-header" id="ph-chartopt-toggle" onclick="toggleCollapse('ph-chartopt')">
-        <span data-i18n="phChartOpts">Avançado — personalização dos gráficos</span><span class="chevron">▼</span>
+      <div>
+        <div class="collapse-header" id="ph-chartopt-toggle" onclick="toggleCollapse('ph-chartopt')">
+          <span data-i18n="phChartOpts">Personalização dos gráficos (títulos, eixos, fonte)</span><span class="chevron">▼</span>
+        </div>
+        <div class="collapse-body" id="ph-chartopt-body">
+          <div class="chart-opts-grid">
+            <div class="input-field"><label class="sec-label">Título eixo X</label><input id="ph-opt-x-title" value="Measured Soil pH (Chemical Calibration)" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Título eixo Y</label><input id="ph-opt-y-title" value="Predicted Soil pH" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Tamanho título</label><input id="ph-opt-title-size" type="number" value="13" min="8" max="28" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Tamanho ticks</label><input id="ph-opt-tick-size" type="number" value="12" min="8" max="24" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Legenda</label><select id="ph-opt-legend-pos" onchange="applyPHChartOptions()"><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="none">None</option></select></div>
+            <div class="input-field"><label class="sec-label">Fonte</label><select id="ph-opt-font" onchange="applyPHChartOptions()"><option>Segoe UI</option><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Courier New</option><option>Georgia</option></select></div>
+            <div class="input-field"><label class="sec-label">Tamanho legenda</label><input id="ph-opt-legend-size" type="number" value="12" min="8" max="20" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Espessura linha</label><input id="ph-opt-line-width" type="number" value="2" min="1" max="6" step="0.5" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">X mínimo</label><input id="ph-opt-x-min" type="number" placeholder="auto" step="0.1" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">X máximo</label><input id="ph-opt-x-max" type="number" placeholder="auto" step="0.1" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Y mínimo</label><input id="ph-opt-y-min" type="number" placeholder="auto" step="0.1" oninput="applyPHChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Y máximo</label><input id="ph-opt-y-max" type="number" placeholder="auto" step="0.1" oninput="applyPHChartOptions()"></div>
+          </div>
+        </div>
       </div>
-      <div class="collapse-body" id="ph-chartopt-body">
-        <div class="chart-opts-grid">
-          <div class="input-field"><label class="sec-label">Título eixo X</label><input id="ph-opt-x-title" value="Measured Soil pH (Chemical Calibration)" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Título eixo Y</label><input id="ph-opt-y-title" value="Predicted Soil pH" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Tamanho título</label><input id="ph-opt-title-size" type="number" value="13" min="8" max="28" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Tamanho ticks</label><input id="ph-opt-tick-size" type="number" value="12" min="8" max="24" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Legenda</label><select id="ph-opt-legend-pos" onchange="applyPHChartOptions()"><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="none">None</option></select></div>
-          <div class="input-field"><label class="sec-label">Fonte</label><select id="ph-opt-font" onchange="applyPHChartOptions()"><option>Segoe UI</option><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Courier New</option><option>Georgia</option></select></div>
-          <div class="input-field"><label class="sec-label">Tamanho legenda</label><input id="ph-opt-legend-size" type="number" value="12" min="8" max="20" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Espessura linha</label><input id="ph-opt-line-width" type="number" value="2" min="1" max="6" step="0.5" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">X mínimo</label><input id="ph-opt-x-min" type="number" placeholder="auto" step="0.1" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">X máximo</label><input id="ph-opt-x-max" type="number" placeholder="auto" step="0.1" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Y mínimo</label><input id="ph-opt-y-min" type="number" placeholder="auto" step="0.1" oninput="applyPHChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Y máximo</label><input id="ph-opt-y-max" type="number" placeholder="auto" step="0.1" oninput="applyPHChartOptions()"></div>
+
+      <div>
+        <div class="collapse-header" id="ph-formula-toggle" onclick="toggleCollapse('ph-formula')">
+          <span data-i18n="phFormulaTitle">Referência matemática e equações do modelo</span><span class="chevron">▼</span>
+        </div>
+        <div class="collapse-body" id="ph-formula-body">
+          <div class="ph-formula-grid">
+            <div class="ph-formula"><strong>pH químico</strong><br><code>pH = −log[H⁺]</code></div>
+            <div class="ph-formula"><strong>Permissividade complexa</strong><br><code>ε* = ε′ − j(ε″ + σ<sub>b</sub>/(2πfε₀))</code></div>
+            <div class="ph-formula"><strong>Teor de água</strong><br><code>θ = −0.053 + 0.0292ε′ − 5.5×10⁻⁴ε′² + 4.3×10⁻⁶ε′³</code></div>
+            <div class="ph-formula"><strong>Condutividade bulk</strong><br><code>σ<sub>b</sub> = σ<sub>s</sub>(1−θ) + σ<sub>ω</sub>θ</code></div>
+            <div class="ph-formula"><strong>Loss tangent</strong><br><code>tanδ = ε″ / ε′</code></div>
+            <div class="ph-formula"><strong>pH empírico multivariado</strong><br><code>pH = a₀ + a₁ε′ + a₂ε″ + a₃σ<sub>b</sub> + a₄σ<sub>b</sub>ε′ + a₅σ<sub>s</sub> + a₆T</code></div>
+            <div class="ph-formula"><strong>RFR</strong><br><code>RF(X) = (1/K) Σ pH<sub>k</sub>(X)</code></div>
+            <div class="ph-formula"><strong>SVR — kernel Gaussiano</strong><br><code>SVR(X) = Σ(αᵢ−αᵢ*)exp(−γ||Xᵢ−X||²)+b</code></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="collapse-header" id="ph-formula-toggle" onclick="toggleCollapse('ph-formula')">
-        <span data-i18n="phFormulaTitle">Avançado — fórmulas e metodologia do artigo</span><span class="chevron">▼</span>
-      </div>
-      <div class="collapse-body" id="ph-formula-body">
-        <div class="ph-formula-grid">
-          <div class="ph-formula"><strong>pH químico</strong><br><code>pH = −log[H⁺]</code><div class="ph-note">Relação apresentada no artigo para a concentração de íons H⁺.</div></div>
-          <div class="ph-formula"><strong>Permissividade complexa</strong><br><code>ε* = ε′ − j(ε″ + σ<sub>b</sub>/(2πfε₀))</code><div class="ph-note">Relaciona ε′, ε″ e condutividade bulk.</div></div>
-          <div class="ph-formula"><strong>Teor de água</strong><br><code>θ = −0.053 + 0.0292ε′ − 5.5×10⁻⁴ε′² + 4.3×10⁻⁶ε′³</code></div>
-          <div class="ph-formula"><strong>Condutividade bulk</strong><br><code>σ<sub>b</sub> = σ<sub>s</sub>(1−θ) + σ<sub>ω</sub>θ</code></div>
-          <div class="ph-formula"><strong>Loss tangent</strong><br><code>tanδ = Im(ε*) / Re(ε*) = ε″ / ε′</code></div>
-          <div class="ph-formula"><strong>pH empírico multivariado</strong><br><code>pH = a₀ + a₁ε′ + a₂ε″ + a₃σ<sub>b</sub> + a₄σ<sub>b</sub>ε′ + a₅σ<sub>s</sub> + a₆T</code><div class="ph-note">Coeficientes editáveis no bloco amarelo da seção de dados (já com valores de exemplo).</div></div>
-          <div class="ph-formula"><strong>RFR</strong><br><code>RF(X) = (1/K) Σ pH<sub>k</sub>(X)</code></div>
-          <div class="ph-formula"><strong>SVR — kernel Gaussiano</strong><br><code>SVR(X) = Σ(αᵢ−αᵢ*)K(Xᵢ,X)+b</code><br><code>K(Xᵢ,X)=exp(−γ||Xᵢ−X||²)</code></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="ph-chart-grid">
+    <!-- Resultados e Gráficos (exibidos somente após o processamento) -->
+    <div id="ph-results-section" class="ph-chart-grid" style="display:none;">
       <div class="panel">
-        <div class="ph-chart-title-row"><div><span class="sec-label">RFR — Validação 5-fold (principal)</span><span class="ph-model-badge">RFR</span></div><div class="ph-actions"><input class="export-input-group" style="padding:7px 9px; width:190px;" id="ph-rfr-chart-title" value="Five_Fold_RFR_pH"><button class="action-btn" onclick="saveGraph('ph-rfr-canvas','ph-rfr-chart-title')">Baixar PNG</button><button class="action-btn" onclick="resetPHZoom('phRFRChart')">Reset Zoom</button></div></div>
+        <div class="ph-chart-title-row">
+          <div><span class="sec-label" style="display:inline;">RFR — Validação 5-fold (Principal)</span><span class="ph-model-badge">RFR</span></div>
+          <div class="export-input-group">
+            <input id="ph-rfr-chart-title" value="Five_Fold_RFR_pH">
+            <button class="action-btn" onclick="saveGraph('ph-rfr-canvas','ph-rfr-chart-title')">Baixar PNG</button>
+            <button class="action-btn" onclick="resetPHZoom('phRFRChart')">Reset Zoom</button>
+          </div>
+        </div>
         <div class="ph-kpi-grid"><div class="ph-kpi"><div class="k-label">R²</div><div class="k-value" id="ph-rfr-r2">—</div></div><div class="ph-kpi"><div class="k-label">RMSE</div><div class="k-value" id="ph-rfr-rmse">—</div></div><div class="ph-kpi"><div class="k-label">MAE</div><div class="k-value" id="ph-rfr-mae">—</div></div></div>
         <div class="chart-box"><canvas id="ph-rfr-canvas"></canvas></div>
       </div>
 
       <div class="panel">
-        <div class="ph-chart-title-row"><div><span class="sec-label">RFR — Gráfico de paridade</span><span class="ph-model-badge">RFR</span></div><div class="ph-actions"><input class="export-input-group" style="padding:7px 9px; width:190px;" id="ph-rfr-parity-title" value="RFR_Parity"><button class="action-btn" onclick="saveGraph('ph-rfr-parity-canvas','ph-rfr-parity-title')">Baixar PNG</button><button class="action-btn" onclick="resetPHZoom('phRFRParityChart')">Reset Zoom</button></div></div>
+        <div class="ph-chart-title-row">
+          <div><span class="sec-label" style="display:inline;">RFR — Gráfico de Paridade</span><span class="ph-model-badge">RFR</span></div>
+          <div class="export-input-group">
+            <input id="ph-rfr-parity-title" value="RFR_Parity">
+            <button class="action-btn" onclick="saveGraph('ph-rfr-parity-canvas','ph-rfr-parity-title')">Baixar PNG</button>
+            <button class="action-btn" onclick="resetPHZoom('phRFRParityChart')">Reset Zoom</button>
+          </div>
+        </div>
         <div class="chart-box"><canvas id="ph-rfr-parity-canvas"></canvas></div>
       </div>
 
       <div class="panel">
-        <div class="ph-chart-title-row"><div><span class="sec-label">SVR — Gráfico de paridade</span><span class="ph-model-badge">SVR · kernel Gaussiano</span></div><div class="ph-actions"><input class="export-input-group" style="padding:7px 9px; width:190px;" id="ph-svr-chart-title" value="SVR_Parity"><button class="action-btn" onclick="saveGraph('ph-svr-canvas','ph-svr-chart-title')">Baixar PNG</button><button class="action-btn" onclick="resetPHZoom('phSVRChart')">Reset Zoom</button></div></div>
+        <div class="ph-chart-title-row">
+          <div><span class="sec-label" style="display:inline;">SVR — Gráfico de Paridade</span><span class="ph-model-badge">SVR · RBF</span></div>
+          <div class="export-input-group">
+            <input id="ph-svr-chart-title" value="SVR_Parity">
+            <button class="action-btn" onclick="saveGraph('ph-svr-canvas','ph-svr-chart-title')">Baixar PNG</button>
+            <button class="action-btn" onclick="resetPHZoom('phSVRChart')">Reset Zoom</button>
+          </div>
+        </div>
         <div class="ph-kpi-grid"><div class="ph-kpi"><div class="k-label">R²</div><div class="k-value" id="ph-svr-r2">—</div></div><div class="ph-kpi"><div class="k-label">RMSE</div><div class="k-value" id="ph-svr-rmse">—</div></div><div class="ph-kpi"><div class="k-label">MAE</div><div class="k-value" id="ph-svr-mae">—</div></div></div>
         <div class="chart-box"><canvas id="ph-svr-canvas"></canvas></div>
       </div>
 
       <div class="panel">
-        <div class="ph-chart-title-row"><span class="sec-label">RFR × SVR — comparação das métricas</span><span class="ph-model-badge">RFR × SVR</span></div>
+        <div class="ph-chart-title-row">
+          <div><span class="sec-label" style="display:inline;">Comparação de Métricas — RFR × SVR</span><span class="ph-model-badge">5-fold</span></div>
+        </div>
         <div class="chart-box"><canvas id="ph-compare-canvas"></canvas></div>
       </div>
     </div>
   </div>
 
   <div id="tab-wc" style="display:none">
+    <!-- Etapa 1: Importação -->
     <div class="panel">
-      <div class="control-row">
+      <div class="ml-flow-header">
         <div>
-          <span class="sec-label">Estudo de Teor Volumétrico de Água (θ) por Microwave Sensor + Machine Learning</span>
-          <div class="ph-note">Fluxo automático: <strong>S1P/S2P ou Planilha → Permissividade (ε′, ε″) → Equação de Topp Inversa θ(ε′) → RFR/SVR (5-fold) → gráficos</strong>. Extraia θ diretamente da permissividade real medida (ε′) e valide com Machine Learning.</div>
+          <span class="sec-label" style="margin-bottom:4px;">1. Importação de Dados — Teor Volumétrico de Água (θ) / ML</span>
+          <p class="ml-section-hint">Extraia o teor de água θ a partir da permissividade real (ε′) e valide com RFR e SVR (5-fold).</p>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:6px;">
+          <span class="ph-chip">ε′ / ε″</span>
+          <span class="ph-chip">S11 / S21 (dB)</span>
+          <span class="ph-chip">Freq (GHz)</span>
+          <span class="ph-chip">θ (m³/m³ ou %)</span>
         </div>
       </div>
 
-      <div class="ph-guide">
-        <div class="ph-step"><div class="ph-step-num">1</div><strong>Prepare os dados</strong><span>Tenha as medições de S11, S21, frequência, profundidade e a permissividade real extraída (ε′) — ou umidade medida em laboratório.</span></div>
-        <div class="ph-step"><div class="ph-step-num">2</div><strong>Importe o arquivo</strong><span>Use CSV, Excel (.xlsx/.xls), Touchstone (.s1p/.s2p) ou reutilize amostras já carregadas no Visualizador Individual.</span></div>
-        <div class="ph-step"><div class="ph-step-num">3</div><strong>Calcule θ via ε′</strong><span>Informe ou extraia ε′ e aplique a fórmula polinomial <code>θ = c₀ + c₁·ε′ + c₂·ε′² + c₃·ε′³</code> (e opcionalmente θ gravimétrico <code>w·ρ_b/ρ_w</code>).</span></div>
-        <div class="ph-step"><div class="ph-step-num">4</div><strong>Gere os modelos ML</strong><span>Clique em <strong>Gerar RFR + SVR + 5-fold</strong> para treinar e validar a predição de teor de água (θ em m³/m³ ou %).</span></div>
+      <div class="ml-flow-steps">
+        <div class="ml-step-pill"><div class="ml-step-badge">1</div><div><strong>Importar</strong><span>CSV, Excel, Touchstone ou amostras da aba Média/Viewer.</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">2</div><div><strong>Calcular θ(ε′)</strong><span>Aplique a equação polinomial inversa de Topp a partir de ε′.</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">3</div><div><strong>Conferir alvo</strong><span>Revise θ medido/calculado e features na tabela.</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">4</div><div><strong>Treinar ML</strong><span>Execute RFR + SVR (5-fold) para visualizar os gráficos.</span></div></div>
       </div>
 
-      <div class="ph-required">
-        <strong>Fórmula de Topp para Teor Volumétrico de Água (θ) a partir de ε′:</strong>
-        <div class="ph-data-check">
-          <span class="ph-chip">θ = −5,3×10⁻² + 2,92×10⁻²·ε′ − 5,5×10⁻⁴·ε′² + 4,3×10⁻⁶·ε′³</span>
-          <span class="ph-chip">θ_grav = w × (ρ_b / ρ_w)</span>
-          <span class="ph-chip">Unidade: m³/m³ ou %</span>
-        </div>
-        <div style="margin-top:8px">Você pode alternar entre os coeficientes clássicos de Topp (<code>c₁ = 0.0292</code>) e a variante da tabela de referência (<code>c₁ = 0.0992</code>) ou editar c₀…c₃ livremente no painel abaixo.</div>
-      </div>
-
-      <div class="ph-actions" style="margin-top:15px">
-        <button class="action-btn" onclick="downloadWCTemplate()">Baixar template CSV (θ)</button>
-        <button class="action-btn ph-sample-btn" onclick="downloadWCSample()">Baixar arquivo de exemplo (θ)</button>
-        <button class="action-btn" onclick="document.getElementById('wc-file-in').click()">Importar CSV / Excel (vários)</button>
+      <div class="ml-toolbar">
+        <button class="action-btn" onclick="document.getElementById('wc-file-in').click()">Importar CSV / Excel</button>
         <button class="action-btn" onclick="document.getElementById('wc-touchstone-in').click()">Importar S1P / S2P</button>
-        <button class="action-btn" onclick="loadWCFromViewer()">Usar S1P/S2P/Planilha do Viewer</button>
-        <label style="display:inline-flex;align-items:center;gap:8px;padding:8px 12px;background:#0b0e14;border:1px solid var(--border);border-radius:8px;cursor:pointer;font-size:12.5px;color:var(--text-secondary);">
-          <input type="checkbox" id="wc-import-all-freq" style="width:15px;height:15px;accent-color:var(--accent);">
-          Importar todos os pontos de frequência
+        <button class="action-btn" onclick="loadWCFromViewer()">Usar amostras do Viewer</button>
+        <button class="action-btn" style="border-color:rgba(16,185,129,.45);color:#a7f3d0;" onclick="loadWCFromSelectedAvgSamples()" title="Importa cada amostra selecionada na Média (ideal para ML)">Usar amostras da Média</button>
+        <button class="action-btn" style="border-color:rgba(59,130,246,.45);color:#93c5fd;" onclick="loadWCFromAverage()" title="Importa a curva média calculada na aba Média de Amostras">Usar curva da Média</button>
+        <button class="action-btn" onclick="downloadWCTemplate()">Template CSV</button>
+        <button class="action-btn ph-sample-btn" onclick="downloadWCSample()">Arquivo de exemplo</button>
+        <label class="ml-check-pill">
+          <input type="checkbox" id="wc-import-all-freq">
+          Todos os pontos de frequência
         </label>
         <input id="wc-file-in" type="file" hidden multiple accept=".csv,.xlsx,.xls,.xl,.XLS,.XLSX,.XL" onchange="handleWCFile(this.files); this.value=''">
         <input id="wc-touchstone-in" type="file" hidden multiple accept=".s1p,.s2p,.S1P,.S2P" onchange="handleWCTouchstone(this.files); this.value=''">
       </div>
-      <div id="wc-source-list" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;"></div>
+      <div id="wc-source-list" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;"></div>
     </div>
 
+    <!-- Etapa 2: Extração de θ e Tabela -->
     <div class="panel">
       <div class="control-row">
         <div>
-          <span class="sec-label">2. Extração de Teor Volumétrico de Água (θ) a partir de ε′</span>
-          <div class="ph-note">Calcula <strong>θ (m³/m³)</strong> e <strong>θ (%)</strong> usando a permissividade real extraída (<code>ε′</code>) de cada amostra. Se <code>ε′</code> estiver vazio, também pode estimar <code>ε′</code> a partir de <code>|S11|</code> / <code>|S21|</code> ou umidade gravimétrica <code>w</code>.</div>
+          <span class="sec-label" style="margin-bottom:4px;">2. Extração de Umidade θ(ε′) e Amostras</span>
+          <p class="ml-section-hint">Calcule θ (m³/m³ e %) a partir de ε′ (ou umidade gravimétrica w) e gerencie os dados na tabela.</p>
         </div>
         <div class="ph-actions">
           <button class="action-btn" onclick="addWCRow()">+ Amostra</button>
           <button class="action-btn" onclick="addWCRows(10)">+ 10 amostras</button>
-          <button class="action-btn" onclick="clearWCData()">Limpar dados</button>
-          <button class="action-btn" onclick="toggleWCAdvancedTable()">Campos avançados</button>
+          <button class="action-btn" onclick="toggleWCAdvancedTable()">Colunas avançadas</button>
+          <button class="action-btn" style="border-color:rgba(239,68,68,.45);color:#fca5a5;" onclick="clearWCData()">Limpar dados</button>
         </div>
       </div>
 
@@ -1411,153 +1474,185 @@
             </select>
           </div>
           <div class="input-field">
-            <label class="sec-label">Densidade ρ_b / ρ_w (p/ w gravimétrico)</label>
+            <label class="sec-label">Relação ρ_b / ρ_w (p/ w grav.)</label>
             <input id="wc-rhob-ratio" type="number" step="0.01" value="1.40" title="Relação ρ_b / ρ_w usada quando você informa umidade gravimétrica w (g/g)">
           </div>
           <div class="input-field ph-calc-action-field">
-            <label class="sec-label">Extração de Umidade</label>
-            <button id="wc-calc-btn" class="action-btn ph-main-action" onclick="calculateWCFromPermittivity()">Calcular θ a partir de ε′ (Fórmula Topp)</button>
+            <label class="sec-label">Processamento</label>
+            <button id="wc-calc-btn" class="action-btn ph-main-action" onclick="calculateWCFromPermittivity()">Calcular θ a partir de ε′ (Topp)</button>
           </div>
         </div>
-        <label style="display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px 12px;background:#0b0e14;border:1px solid rgba(16,185,129,.35);border-radius:10px;cursor:pointer;user-select:none;">
-          <input type="checkbox" id="wc-use-calc-as-target" checked style="width:18px;height:18px;accent-color:#10b981;">
-          <span style="color:#a7f3d0;font-size:13px;line-height:1.4"><strong>Usar θ calculado (Topp) como θ medido (alvo ML)</strong> — copia o teor de água extraído de ε′ para a coluna <em>θ medido (alvo)</em> usada no treino de RFR/SVR. Desmarque se você já tiver θ medido em laboratório (TDR / gravimétrico).</span>
+        <label class="ml-target-toggle">
+          <input type="checkbox" id="wc-use-calc-as-target" checked>
+          <span><strong>Usar θ calculado (Topp) como alvo (θ medido)</strong> — desmarque se já possuir θ medido em laboratório.</span>
         </label>
-        <div id="wc-calc-status" class="ph-status">Informe ou importe ε′ (e S11/S21/Frequência) e clique em <strong>Calcular θ a partir de ε′</strong>.</div>
+        <div id="wc-calc-status" class="ph-status">Informe ou importe ε′ e clique em <strong>Calcular θ a partir de ε′ (Topp)</strong>.</div>
       </div>
 
-      <div class="ph-edit-tools">
-        <div><strong>Edição rápida:</strong> clique numa célula para editar ou cole diretamente do Excel (Ctrl+V).</div>
+      <div class="ml-quick-bar">
+        <div class="ml-quick-inputs">
+          <div class="ml-quick-group">
+            <input id="wc-fill-eps" placeholder="ε′ (real)">
+            <button class="action-btn" onclick="fillWCColumn('epsReal','wc-fill-eps')">Aplicar ε′</button>
+          </div>
+          <div class="ml-quick-group">
+            <input id="wc-fill-depth" placeholder="Profundidade (cm)">
+            <button class="action-btn" onclick="fillWCColumn('depth','wc-fill-depth')">Aplicar d</button>
+          </div>
+          <div class="ml-quick-group">
+            <input id="wc-fill-theta" placeholder="θ alvo">
+            <button class="action-btn" onclick="fillWCColumn('thetaMeasured','wc-fill-theta')">Aplicar θ</button>
+          </div>
+        </div>
         <div class="ph-actions">
-          <input id="wc-fill-eps" class="ph-fill-input" placeholder="ε′ (real)">
-          <button class="action-btn" onclick="fillWCColumn('epsReal','wc-fill-eps')">Aplicar ε′ a todas</button>
-          <input id="wc-fill-depth" class="ph-fill-input" placeholder="Profundidade cm">
-          <button class="action-btn" onclick="fillWCColumn('depth','wc-fill-depth')">Aplicar d a todas</button>
-          <input id="wc-fill-theta" class="ph-fill-input" placeholder="θ alvo">
-          <button class="action-btn" onclick="fillWCColumn('thetaMeasured','wc-fill-theta')">Aplicar θ a todas</button>
-          <button class="action-btn" onclick="normalizeWCIds()">Renumerar</button>
-          <button class="action-btn" style="border-color:rgba(16,185,129,.5);color:#a7f3d0" onclick="applyCalcWCAsTarget()">Usar θ Topp → θ alvo</button>
+          <button class="action-btn" onclick="normalizeWCIds()">Renumerar IDs</button>
+          <button class="action-btn" style="border-color:rgba(16,185,129,.45);color:#a7f3d0;" onclick="applyCalcWCAsTarget()">Copiar θ Topp → alvo</button>
         </div>
       </div>
+
       <div class="ph-table-wrap"><table id="wc-data-table"></table></div>
 
       <div class="ph-coeff-box">
-        <div class="sec-label">Coeficientes da Equação Polinomial de Topp para Teor de Água θ(ε′)</div>
-        <div class="ph-note">Equação: <code>θ = c₀ + c₁·ε′ + c₂·(ε′)² + c₃·(ε′)³</code> (onde <code>θ</code> está em m³/m³ e <code>ε′</code> é a parte real da permissividade dielétrica complexa).</div>
+        <div class="control-row" style="margin-bottom:8px;">
+          <div>
+            <span class="sec-label" style="margin-bottom:2px;">Coeficientes Polinomiais de Topp θ(ε′)</span>
+            <div class="ph-note"><code>θ = c₀ + c₁·ε′ + c₂·(ε′)² + c₃·(ε′)³</code></div>
+          </div>
+          <div class="ph-actions">
+            <button class="action-btn" onclick="setWCCoeffPreset('standard')">Preset Padrão (c₁ = 0,0292)</button>
+            <button class="action-btn" onclick="setWCCoeffPreset('alt')">Preset Tabela (c₁ = 0,0992)</button>
+          </div>
+        </div>
         <div class="ph-data-grid">
           <div class="input-field"><label class="sec-label">c₀ (constante)</label><input id="wc-c0" type="number" step="any" value="-0.053"></div>
           <div class="input-field"><label class="sec-label">c₁ (ε′)</label><input id="wc-c1" type="number" step="any" value="0.0292"></div>
           <div class="input-field"><label class="sec-label">c₂ (ε′²)</label><input id="wc-c2" type="number" step="any" value="-0.00055"></div>
           <div class="input-field"><label class="sec-label">c₃ (ε′³)</label><input id="wc-c3" type="number" step="any" value="0.0000043"></div>
         </div>
-        <div class="ph-actions" style="margin-top:12px">
-          <button class="action-btn" onclick="setWCCoeffPreset('standard')">Preset Topp Padrão (c₁ = 2,92×10⁻²)</button>
-          <button class="action-btn" onclick="setWCCoeffPreset('alt')">Preset Tabela (c₁ = 9,92×10⁻²)</button>
-        </div>
       </div>
     </div>
 
-    <div class="panel">
-      <div class="collapse-header" id="wc-config-toggle" onclick="toggleCollapse('wc-config')">
-        <span>Avançado — features e parâmetros dos modelos (RFR / SVR)</span><span class="chevron">▼</span>
-      </div>
-      <div class="collapse-body" id="wc-config-body">
-        <p class="ph-advanced-note">Selecione as variáveis preditoras (features) para estimar o teor de água θ via Random Forest Regression (RFR) e Support Vector Regression (SVR).</p>
-        <div class="sec-label">Features usadas pelos modelos</div>
-        <div id="wc-feature-list" class="ph-feature-list"></div>
-        <div class="sec-label" style="margin-top:20px">Hiperparâmetros</div>
-        <div class="ph-data-grid">
-          <div class="input-field"><label class="sec-label">Folds (Validação Cruzada)</label><input id="wc-folds" type="number" value="5" min="2" max="10" step="1"></div>
-          <div class="input-field"><label class="sec-label">RFR — árvores</label><input id="wc-rf-trees" type="number" value="100" min="10" max="500" step="10"></div>
-          <div class="input-field"><label class="sec-label">RFR — profundidade máxima</label><input id="wc-rf-depth" type="number" value="7" min="1" max="20" step="1"></div>
-          <div class="input-field"><label class="sec-label">RFR — mínimo por folha</label><input id="wc-rf-leaf" type="number" value="2" min="1" max="20" step="1"></div>
-          <div class="input-field"><label class="sec-label">SVR — C</label><input id="wc-svr-c" type="number" value="100" min="0.01" step="0.5"></div>
-          <div class="input-field"><label class="sec-label">SVR — ε</label><input id="wc-svr-eps" type="number" value="0.01" min="0" step="0.005"></div>
-          <div class="input-field"><label class="sec-label">SVR — γ</label><input id="wc-svr-gamma" type="number" value="0.1" min="0.0001" step="0.01"></div>
-          <div class="input-field"><label class="sec-label">Seed</label><input id="wc-seed" type="number" value="42" step="1"></div>
-        </div>
-      </div>
-    </div>
-
+    <!-- Etapa 3: Treinamento e Validação -->
     <div class="panel">
       <div class="control-row">
         <div>
-          <span class="sec-label">3. Executar análise de Umidade (θ)</span>
-          <div class="ph-note">Após extrair θ a partir de ε′ na etapa 2, execute RFR, SVR e validação cruzada 5-fold para comparar θ medido × θ predito.</div>
+          <span class="sec-label" style="margin-bottom:4px;">3. Treinamento e Validação — Umidade θ (RFR + SVR · 5-fold)</span>
+          <p class="ml-section-hint">Executa RFR e SVR com validação cruzada para comparar θ medido × θ predito.</p>
         </div>
-        <button id="wc-run-models-btn" class="action-btn ph-main-action" onclick="runWCModels()" disabled>Gerar RFR + SVR + 5-fold (θ)</button>
-      </div>
-      <div id="wc-status" class="ph-status">Aguardando dados experimentais e cálculo de θ.</div>
-    </div>
-
-    <div class="panel">
-      <div class="control-row">
-        <div>
-          <span class="sec-label">4. Resultados — Predição de Teor Volumétrico de Água (θ)</span>
-          <p class="ph-results-note">Avalie o desempenho de RFR e SVR (R², RMSE e MAE) e inspecione a aderência dos pontos à linha de paridade 1:1.</p>
-        </div>
-        <div class="ph-actions"><button class="action-btn" onclick="exportWCPredictTable()" style="color:var(--success);">Exportar resultados Excel (θ)</button></div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="collapse-header" id="wc-chartopt-toggle" onclick="toggleCollapse('wc-chartopt')">
-        <span>Avançado — personalização dos gráficos de Umidade (θ)</span><span class="chevron">▼</span>
-      </div>
-      <div class="collapse-body" id="wc-chartopt-body">
-        <div class="chart-opts-grid">
-          <div class="input-field"><label class="sec-label">Título eixo X</label><input id="wc-opt-x-title" value="Measured Volumetric Water Content θ" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Título eixo Y</label><input id="wc-opt-y-title" value="Predicted Volumetric Water Content θ" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Tamanho título</label><input id="wc-opt-title-size" type="number" value="13" min="8" max="28" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Tamanho ticks</label><input id="wc-opt-tick-size" type="number" value="12" min="8" max="24" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Legenda</label><select id="wc-opt-legend-pos" onchange="applyWCChartOptions()"><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="none">None</option></select></div>
-          <div class="input-field"><label class="sec-label">Fonte</label><select id="wc-opt-font" onchange="applyWCChartOptions()"><option>Segoe UI</option><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Courier New</option><option>Georgia</option></select></div>
-          <div class="input-field"><label class="sec-label">Tamanho legenda</label><input id="wc-opt-legend-size" type="number" value="12" min="8" max="20" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Espessura linha</label><input id="wc-opt-line-width" type="number" value="2" min="1" max="6" step="0.5" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">X mínimo</label><input id="wc-opt-x-min" type="number" placeholder="auto" step="0.01" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">X máximo</label><input id="wc-opt-x-max" type="number" placeholder="auto" step="0.01" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Y mínimo</label><input id="wc-opt-y-min" type="number" placeholder="auto" step="0.01" oninput="applyWCChartOptions()"></div>
-          <div class="input-field"><label class="sec-label">Y máximo</label><input id="wc-opt-y-max" type="number" placeholder="auto" step="0.01" oninput="applyWCChartOptions()"></div>
+        <div class="ph-actions">
+          <button id="wc-run-models-btn" class="action-btn ph-main-action" onclick="runWCModels()" disabled>Gerar RFR + SVR + 5-fold (θ)</button>
+          <button class="action-btn" onclick="exportWCPredictTable()" style="color:var(--success);">Exportar Excel (θ)</button>
         </div>
       </div>
+      <div id="wc-status" class="ph-status">Aguardando cálculo de θ e dados experimentais.</div>
     </div>
 
-    <div class="panel">
-      <div class="collapse-header" id="wc-formula-toggle" onclick="toggleCollapse('wc-formula')">
-        <span>Avançado — equações físicas e dielétricas de umidade do solo</span><span class="chevron">▼</span>
+    <!-- Configurações Avançadas (recolhidas por padrão) -->
+    <div class="ml-accordion-stack">
+      <div>
+        <div class="collapse-header" id="wc-config-toggle" onclick="toggleCollapse('wc-config')">
+          <span>Configurações avançadas — features e hiperparâmetros (RFR / SVR)</span><span class="chevron">▼</span>
+        </div>
+        <div class="collapse-body" id="wc-config-body">
+          <div class="sec-label">Features selecionadas</div>
+          <div id="wc-feature-list" class="ph-feature-list"></div>
+          <div class="sec-label" style="margin-top:18px">Hiperparâmetros</div>
+          <div class="ph-data-grid">
+            <div class="input-field"><label class="sec-label">Folds</label><input id="wc-folds" type="number" value="5" min="2" max="10" step="1"></div>
+            <div class="input-field"><label class="sec-label">RFR — árvores</label><input id="wc-rf-trees" type="number" value="100" min="10" max="500" step="10"></div>
+            <div class="input-field"><label class="sec-label">RFR — prof. máx.</label><input id="wc-rf-depth" type="number" value="7" min="1" max="20" step="1"></div>
+            <div class="input-field"><label class="sec-label">RFR — mín. folha</label><input id="wc-rf-leaf" type="number" value="2" min="1" max="20" step="1"></div>
+            <div class="input-field"><label class="sec-label">SVR — C</label><input id="wc-svr-c" type="number" value="100" min="0.01" step="0.5"></div>
+            <div class="input-field"><label class="sec-label">SVR — ε</label><input id="wc-svr-eps" type="number" value="0.01" min="0" step="0.005"></div>
+            <div class="input-field"><label class="sec-label">SVR — γ</label><input id="wc-svr-gamma" type="number" value="0.1" min="0.0001" step="0.01"></div>
+            <div class="input-field"><label class="sec-label">Seed</label><input id="wc-seed" type="number" value="42" step="1"></div>
+          </div>
+        </div>
       </div>
-      <div class="collapse-body" id="wc-formula-body">
-        <div class="ph-formula-grid">
-          <div class="ph-formula"><strong>Teor Volumétrico de Água (VWC)</strong><br><code>θ = V<sub>w</sub> / V<sub>t</sub> = w × (ρ<sub>b</sub> / ρ<sub>w</sub>)</code><div class="ph-note">Relação volumétrica e gravimétrica (w = M<sub>w</sub> / M<sub>s</sub>, ρ<sub>w</sub> ≈ 1 g/cm³).</div></div>
-          <div class="ph-formula"><strong>Modelo de Topp (θ em função de ε′)</strong><br><code>θ = −5,3×10⁻² + 2,92×10⁻²·ε′ − 5,5×10⁻⁴·ε′² + 4,3×10⁻⁶·ε′³</code><div class="ph-note">Extrai o teor volumétrico θ (m³/m³) diretamente da permissividade dielétrica real ε′.</div></div>
-          <div class="ph-formula"><strong>Modelo Direto de Topp (ε′ em função de θ)</strong><br><code>ε′ = 3,03 + 9,3·θ + 146,0·θ² − 76,7·θ³</code><div class="ph-note">Relação empírica direta (100 MHz – 1,5 GHz).</div></div>
-          <div class="ph-formula"><strong>CRIM (Mistura Refrativa Complexa)</strong><br><code>√ε*<sub>soil</sub> = (1−φ)√ε<sub>solid</sub> + θ√ε*<sub>w</sub> + (φ−θ)√ε<sub>air</sub></code><div class="ph-note">Considera matriz sólida, água e porosidade total φ (ε<sub>air</sub> = 1).</div></div>
-          <div class="ph-formula"><strong>Permissividade Estática da Água (Stogryn)</strong><br><code>ε<sub>s,w</sub>(T) = 87,740 − 0,40008T + 9,398×10⁻⁴T² − 1,410×10⁻⁶T³</code><div class="ph-note">A T = 20 °C, ε<sub>s,w</sub> ≈ 80,1.</div></div>
-          <div class="ph-formula"><strong>Permissividade Estática Composta do Solo</strong><br><code>ε<sub>s</sub>(θ) ≈ (1−φ)ε<sub>solid</sub> + θ·ε<sub>s,w</sub> + (φ−θ)</code><div class="ph-note">Ponderada pelo teor volumétrico θ e pela porosidade do solo φ.</div></div>
+
+      <div>
+        <div class="collapse-header" id="wc-chartopt-toggle" onclick="toggleCollapse('wc-chartopt')">
+          <span>Personalização dos gráficos de Umidade (títulos, eixos, fonte)</span><span class="chevron">▼</span>
+        </div>
+        <div class="collapse-body" id="wc-chartopt-body">
+          <div class="chart-opts-grid">
+            <div class="input-field"><label class="sec-label">Título eixo X</label><input id="wc-opt-x-title" value="Measured Volumetric Water Content θ" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Título eixo Y</label><input id="wc-opt-y-title" value="Predicted Volumetric Water Content θ" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Tamanho título</label><input id="wc-opt-title-size" type="number" value="13" min="8" max="28" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Tamanho ticks</label><input id="wc-opt-tick-size" type="number" value="12" min="8" max="24" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Legenda</label><select id="wc-opt-legend-pos" onchange="applyWCChartOptions()"><option value="top">Top</option><option value="bottom">Bottom</option><option value="left">Left</option><option value="right">Right</option><option value="none">None</option></select></div>
+            <div class="input-field"><label class="sec-label">Fonte</label><select id="wc-opt-font" onchange="applyWCChartOptions()"><option>Segoe UI</option><option>Arial</option><option>Helvetica</option><option>Times New Roman</option><option>Courier New</option><option>Georgia</option></select></div>
+            <div class="input-field"><label class="sec-label">Tamanho legenda</label><input id="wc-opt-legend-size" type="number" value="12" min="8" max="20" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Espessura linha</label><input id="wc-opt-line-width" type="number" value="2" min="1" max="6" step="0.5" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">X mínimo</label><input id="wc-opt-x-min" type="number" placeholder="auto" step="0.01" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">X máximo</label><input id="wc-opt-x-max" type="number" placeholder="auto" step="0.01" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Y mínimo</label><input id="wc-opt-y-min" type="number" placeholder="auto" step="0.01" oninput="applyWCChartOptions()"></div>
+            <div class="input-field"><label class="sec-label">Y máximo</label><input id="wc-opt-y-max" type="number" placeholder="auto" step="0.01" oninput="applyWCChartOptions()"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="collapse-header" id="wc-formula-toggle" onclick="toggleCollapse('wc-formula')">
+          <span>Referência física e equações dielétricas de umidade</span><span class="chevron">▼</span>
+        </div>
+        <div class="collapse-body" id="wc-formula-body">
+          <div class="ph-formula-grid">
+            <div class="ph-formula"><strong>Teor Volumétrico de Água (VWC)</strong><br><code>θ = V<sub>w</sub> / V<sub>t</sub> = w × (ρ<sub>b</sub> / ρ<sub>w</sub>)</code></div>
+            <div class="ph-formula"><strong>Topp Inverso θ(ε′)</strong><br><code>θ = −5,3×10⁻² + 2,92×10⁻²·ε′ − 5,5×10⁻⁴·ε′² + 4,3×10⁻⁶·ε′³</code></div>
+            <div class="ph-formula"><strong>Topp Direto ε′(θ)</strong><br><code>ε′ = 3,03 + 9,3·θ + 146,0·θ² − 76,7·θ³</code></div>
+            <div class="ph-formula"><strong>CRIM (Mistura Refrativa)</strong><br><code>√ε*<sub>soil</sub> = (1−φ)√ε<sub>solid</sub> + θ√ε*<sub>w</sub> + (φ−θ)√ε<sub>air</sub></code></div>
+            <div class="ph-formula"><strong>Água Estática (Stogryn)</strong><br><code>ε<sub>s,w</sub>(T) = 87,740 − 0,40008T + 9,398×10⁻⁴T² − 1,410×10⁻⁶T³</code></div>
+            <div class="ph-formula"><strong>Solo Composto</strong><br><code>ε<sub>s</sub>(θ) ≈ (1−φ)ε<sub>solid</sub> + θ·ε<sub>s,w</sub> + (φ−θ)</code></div>
+          </div>
         </div>
       </div>
     </div>
 
-    <div class="ph-chart-grid">
+    <!-- Resultados e Gráficos (exibidos somente após o processamento) -->
+    <div id="wc-results-section" class="ph-chart-grid" style="display:none;">
       <div class="panel">
-        <div class="ph-chart-title-row"><div><span class="sec-label">RFR — Validação 5-fold (Teor de Água θ)</span><span class="ph-model-badge">RFR</span></div><div class="ph-actions"><input class="export-input-group" style="padding:7px 9px; width:190px;" id="wc-rfr-chart-title" value="Five_Fold_RFR_Moisture"><button class="action-btn" onclick="saveGraph('wc-rfr-canvas','wc-rfr-chart-title')">Baixar PNG</button><button class="action-btn" onclick="resetWCZoom('wcRFRChart')">Reset Zoom</button></div></div>
+        <div class="ph-chart-title-row">
+          <div><span class="sec-label" style="display:inline;">RFR — Validação 5-fold (Teor de Água θ)</span><span class="ph-model-badge">RFR</span></div>
+          <div class="export-input-group">
+            <input id="wc-rfr-chart-title" value="Five_Fold_RFR_Moisture">
+            <button class="action-btn" onclick="saveGraph('wc-rfr-canvas','wc-rfr-chart-title')">Baixar PNG</button>
+            <button class="action-btn" onclick="resetWCZoom('wcRFRChart')">Reset Zoom</button>
+          </div>
+        </div>
         <div class="ph-kpi-grid"><div class="ph-kpi"><div class="k-label">R²</div><div class="k-value" id="wc-rfr-r2">—</div></div><div class="ph-kpi"><div class="k-label">RMSE</div><div class="k-value" id="wc-rfr-rmse">—</div></div><div class="ph-kpi"><div class="k-label">MAE</div><div class="k-value" id="wc-rfr-mae">—</div></div></div>
         <div class="chart-box"><canvas id="wc-rfr-canvas"></canvas></div>
       </div>
 
       <div class="panel">
-        <div class="ph-chart-title-row"><div><span class="sec-label">RFR — Gráfico de paridade (θ)</span><span class="ph-model-badge">RFR</span></div><div class="ph-actions"><input class="export-input-group" style="padding:7px 9px; width:190px;" id="wc-rfr-parity-title" value="RFR_Parity_Moisture"><button class="action-btn" onclick="saveGraph('wc-rfr-parity-canvas','wc-rfr-parity-title')">Baixar PNG</button><button class="action-btn" onclick="resetWCZoom('wcRFRParityChart')">Reset Zoom</button></div></div>
+        <div class="ph-chart-title-row">
+          <div><span class="sec-label" style="display:inline;">RFR — Gráfico de Paridade (θ)</span><span class="ph-model-badge">RFR</span></div>
+          <div class="export-input-group">
+            <input id="wc-rfr-parity-title" value="RFR_Parity_Moisture">
+            <button class="action-btn" onclick="saveGraph('wc-rfr-parity-canvas','wc-rfr-parity-title')">Baixar PNG</button>
+            <button class="action-btn" onclick="resetWCZoom('wcRFRParityChart')">Reset Zoom</button>
+          </div>
+        </div>
         <div class="chart-box"><canvas id="wc-rfr-parity-canvas"></canvas></div>
       </div>
 
       <div class="panel">
-        <div class="ph-chart-title-row"><div><span class="sec-label">SVR — Gráfico de paridade (θ)</span><span class="ph-model-badge">SVR · kernel Gaussiano</span></div><div class="ph-actions"><input class="export-input-group" style="padding:7px 9px; width:190px;" id="wc-svr-chart-title" value="SVR_Parity_Moisture"><button class="action-btn" onclick="saveGraph('wc-svr-canvas','wc-svr-chart-title')">Baixar PNG</button><button class="action-btn" onclick="resetWCZoom('wcSVRChart')">Reset Zoom</button></div></div>
+        <div class="ph-chart-title-row">
+          <div><span class="sec-label" style="display:inline;">SVR — Gráfico de Paridade (θ)</span><span class="ph-model-badge">SVR · RBF</span></div>
+          <div class="export-input-group">
+            <input id="wc-svr-chart-title" value="SVR_Parity_Moisture">
+            <button class="action-btn" onclick="saveGraph('wc-svr-canvas','wc-svr-chart-title')">Baixar PNG</button>
+            <button class="action-btn" onclick="resetWCZoom('wcSVRChart')">Reset Zoom</button>
+          </div>
+        </div>
         <div class="ph-kpi-grid"><div class="ph-kpi"><div class="k-label">R²</div><div class="k-value" id="wc-svr-r2">—</div></div><div class="ph-kpi"><div class="k-label">RMSE</div><div class="k-value" id="wc-svr-rmse">—</div></div><div class="ph-kpi"><div class="k-label">MAE</div><div class="k-value" id="wc-svr-mae">—</div></div></div>
         <div class="chart-box"><canvas id="wc-svr-canvas"></canvas></div>
       </div>
 
       <div class="panel">
-        <div class="ph-chart-title-row"><span class="sec-label">RFR × SVR — comparação das métricas (θ)</span><span class="ph-model-badge">RFR × SVR</span></div>
+        <div class="ph-chart-title-row">
+          <div><span class="sec-label" style="display:inline;">Comparação de Métricas — RFR × SVR (θ)</span><span class="ph-model-badge">5-fold</span></div>
+        </div>
         <div class="chart-box"><canvas id="wc-compare-canvas"></canvas></div>
       </div>
     </div>
@@ -1730,13 +1825,165 @@
       </ul>
     </div>
   </div>
+      </div>
+    </div>
+  </div>
 </div>
 
-  <script>
+
+<!-- Settings Drawer -->
+<div class="settings-backdrop" id="settings-backdrop" onclick="closeSettings()"></div>
+<aside class="settings-drawer" id="settings-drawer" aria-hidden="true">
+  <div class="settings-drawer-header">
+    <div>
+      <div class="settings-drawer-title" data-i18n="cfgTitle">Parâmetros do modelo &amp; eixos</div>
+      <div class="settings-drawer-sub">Modelo dielétrico, solo e opções dos gráficos</div>
+    </div>
+    <button type="button" class="settings-close" onclick="closeSettings()" aria-label="Fechar">✕</button>
+  </div>
+  <div class="settings-drawer-body">
+<div class="config-bar">
+      <div class="cfg-group-divider" data-i18n="cfgModelGroup">Modelo Dielétrico &amp; Propriedades do Solo</div>
+      <div class="input-field">
+        <label class="sec-label">Modelo de Permissividade</label>
+        <select id="perm-model" onchange="syncAndRecalculate(); updateModelHints()">
+          <option value="topp" selected>Topp (empírico)</option>
+          <option value="refractive">Mistura Refrativa (CRIM)</option>
+          <option value="linear">Linear (ε_d + θ·ε_ω)</option>
+        </select>
+      </div>
+      <div class="input-field">
+        <label class="sec-label">θ padrão (novas amostras)</label>
+        <input type="number" id="soil-theta" value="0.20" step="0.01" min="0" max="1" title="Valor inicial de θ ao carregar um novo arquivo. Cada amostra tem o seu próprio θ editável na lista.">
+      </div>
+      <div class="input-field" id="field-rhob">
+        <label class="sec-label">ρ_b — Densidade aparente (g/cm³)</label>
+        <input type="number" id="soil-rhob" value="1.40" step="0.01" oninput="syncAndRecalculate()">
+      </div>
+      <div class="input-field" id="field-rhos">
+        <label class="sec-label">ρ_s — Densidade de partícula (g/cm³)</label>
+        <input type="number" id="soil-rhos" value="2.65" step="0.01" oninput="syncAndRecalculate()">
+      </div>
+      <div class="input-field" id="field-eps">
+        <label class="sec-label">ε_s / ε_d — Solo seco (real)</label>
+        <input type="number" id="soil-eps" value="4.70" step="0.1" oninput="syncAndRecalculate()">
+      </div>
+      <div class="input-field" id="field-sigma">
+        <label class="sec-label">σ_s — Condutividade (S/m)</label>
+        <input type="number" id="soil-sigma" value="0.05" step="0.001" oninput="syncAndRecalculate()">
+      </div>
+      <div class="input-field" id="field-temp">
+        <label class="sec-label">Temp. água (°C) — Debye</label>
+        <input type="number" id="soil-temp" value="20" step="1" oninput="syncAndRecalculate()">
+      </div>
+      <div class="input-field" id="field-topp-a">
+        <label class="sec-label">Topp a (constante)</label>
+        <input type="number" id="topp-a" value="3.03" step="0.01" oninput="syncAndRecalculate()">
+      </div>
+      <div class="input-field" id="field-topp-b">
+        <label class="sec-label">Topp b (θ)</label>
+        <input type="number" id="topp-b" value="9.3" step="0.1" oninput="syncAndRecalculate()">
+      </div>
+      <div class="input-field" id="field-topp-c">
+        <label class="sec-label">Topp c (θ²)</label>
+        <input type="number" id="topp-c" value="146" step="1" oninput="syncAndRecalculate()">
+      </div>
+      <div class="input-field" id="field-topp-d">
+        <label class="sec-label">Topp d (θ³)</label>
+        <input type="number" id="topp-d" value="-76.7" step="0.1" oninput="syncAndRecalculate()">
+      </div>
+
+      <div class="cfg-group-divider" data-i18n="cfgAxisGroup">Limites dos Eixos (Frequência, S11 e S21)</div>
+      <div class="input-field">
+        <label class="sec-label">Freq Mínima (GHz)</label>
+        <input type="number" id="freq-min" placeholder="Mínimo" step="0.1" oninput="updateCharts()">
+      </div>
+      <div class="input-field">
+        <label class="sec-label">Freq Máxima (GHz)</label>
+        <input type="number" id="freq-max" placeholder="Máximo" step="0.1" oninput="updateCharts()">
+      </div>
+      <div class="input-field">
+        <label class="sec-label">S11 Mínimo (dB)</label>
+        <input type="number" id="s11-min" placeholder="Mínimo" step="0.1" oninput="updateCharts()">
+      </div>
+      <div class="input-field">
+        <label class="sec-label">S11 Máximo (dB)</label>
+        <input type="number" id="s11-max" placeholder="Máximo" step="0.1" oninput="updateCharts()">
+      </div>
+      <div class="input-field">
+        <label class="sec-label">S21 Mínimo (dB)</label>
+        <input type="number" id="s21-min" placeholder="Mínimo" step="0.1" oninput="updateCharts()">
+      </div>
+      <div class="input-field">
+        <label class="sec-label" data-i18n="s21Max">S21 Máximo (dB)</label>
+        <input type="number" id="s21-max" placeholder="Máximo" step="0.1" oninput="updateCharts()">
+      </div>
+    </div>
+
+    
+    <div class="collapse-header" id="chartopt-toggle" onclick="toggleCollapse('chartopt')" style="margin-top:14px">
+      <span data-i18n="chartOptsTitle">Opções dos gráficos (eixos, fonte, legenda)</span>
+      <span class="chevron">▼</span>
+    </div>
+    <div class="collapse-body" id="chartopt-body" style="margin-bottom:0">
+<div class="chart-opts-grid">
+        <div class="input-field">
+          <label class="sec-label" data-i18n="optXTitle">Título eixo X</label>
+          <input type="text" id="opt-x-title" placeholder="auto" oninput="applyChartOptions()">
+        </div>
+        <div class="input-field">
+          <label class="sec-label" data-i18n="optYTitle">Título eixo Y</label>
+          <input type="text" id="opt-y-title" placeholder="auto" oninput="applyChartOptions()">
+        </div>
+        <div class="input-field">
+          <label class="sec-label" data-i18n="optTitleSize">Tamanho título eixos</label>
+          <input type="number" id="opt-title-size" value="13" min="8" max="28" step="1" oninput="applyChartOptions()">
+        </div>
+        <div class="input-field">
+          <label class="sec-label" data-i18n="optTickSize">Tamanho números (ticks)</label>
+          <input type="number" id="opt-tick-size" value="12" min="8" max="24" step="1" oninput="applyChartOptions()">
+        </div>
+        <div class="input-field">
+          <label class="sec-label" data-i18n="optLegendPos">Posição da legenda</label>
+          <select id="opt-legend-pos" onchange="applyChartOptions()">
+            <option value="top">Top</option>
+            <option value="bottom">Bottom</option>
+            <option value="left">Left</option>
+            <option value="right">Right</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+        <div class="input-field">
+          <label class="sec-label" data-i18n="optFont">Fonte</label>
+          <select id="opt-font" onchange="applyChartOptions()">
+            <option value="Segoe UI">Segoe UI</option>
+            <option value="Arial">Arial</option>
+            <option value="Helvetica">Helvetica</option>
+            <option value="Times New Roman">Times New Roman</option>
+            <option value="Courier New">Courier New</option>
+            <option value="Georgia">Georgia</option>
+          </select>
+        </div>
+        <div class="input-field">
+          <label class="sec-label" data-i18n="optLegendSize">Tamanho legenda</label>
+          <input type="number" id="opt-legend-size" value="12" min="8" max="20" step="1" oninput="applyChartOptions()">
+        </div>
+        <div class="input-field">
+          <label class="sec-label" data-i18n="optLineWidth">Espessura da linha</label>
+          <input type="number" id="opt-line-width" value="2" min="1" max="6" step="0.5" oninput="applyChartOptions()">
+        </div>
+      
+    </div>
+  </div>
+</aside>
+
+<script>
     let store = []; 
     let vMode = 'S11';
     let aMode = 'S11';
     let selectedAvgIndices = new Set();
+    let lastAverageSeries = null; // [{freq,S11,S21,er,ei}, ...]
+    let lastAverageMeta = null; // {nSamples, names}
     let mainChart = null;
     let avgChart = null;
     let moistureChart = null;
@@ -2960,6 +3207,13 @@
         avgs.push({ freq: sel[0].data[idx].freq, S11: s11/sel.length, S21: s21/sel.length, er: er/sel.length, ei: ei/sel.length });
       }
 
+      lastAverageSeries = avgs;
+      lastAverageMeta = {
+        nSamples: sel.length,
+        names: sel.map(f => f.displayName || f.name || 'sample'),
+        indices: Array.from(selectedAvgIndices)
+      };
+
       const minFreq = parseFloat(document.getElementById('freq-min').value) || undefined;
       const maxFreq = parseFloat(document.getElementById('freq-max').value) || undefined;
       const yLimits = getYAxisLimits(aMode);
@@ -4107,6 +4361,8 @@
     }
     function renderPHCharts(){
       if(!phResults) return;
+      const phResSec = document.getElementById('ph-results-section');
+      if (phResSec) phResSec.style.display = 'grid';
       const o = phChartOpts();
       const y = phResults.y;
       const r = phResults.cv.rfr;
@@ -4190,7 +4446,7 @@
       }
     }
     function applyPHChartOptions(){renderPHCharts();}
-    function clearPHCharts(){[phRFRChart,phRFRParityChart,phSVRChart,phCompareChart].forEach(c=>{if(c)c.destroy();});phRFRChart=phRFRParityChart=phSVRChart=phCompareChart=null;}
+    function clearPHCharts(){[phRFRChart,phRFRParityChart,phSVRChart,phCompareChart].forEach(c=>{if(c)c.destroy();});phRFRChart=phRFRParityChart=phSVRChart=phCompareChart=null;const phResSec=document.getElementById('ph-results-section');if(phResSec)phResSec.style.display='none';}
     function resetPHZoom(name){const c={phRFRChart,phRFRParityChart,phSVRChart}[name];if(c&&c.resetZoom)c.resetZoom();}
     function renderPHTableWithPredictions(){
       const el=document.getElementById('ph-data-table'); if(!el)return;
@@ -4899,6 +5155,126 @@
       }
     }
 
+    
+    function getAverageSeriesOrCompute() {
+      if (lastAverageSeries && lastAverageSeries.length) return { avgs: lastAverageSeries, meta: lastAverageMeta };
+      const sel = Array.from(selectedAvgIndices).map(i => store[i]).filter(Boolean);
+      if (!sel.length) return null;
+      const minLen = Math.min(...sel.map(f => f.data.length));
+      const avgs = [];
+      for (let idx = 0; idx < minLen; idx++) {
+        let s11=0, s21=0, er=0, ei=0;
+        sel.forEach(f => { s11+=f.data[idx].s11db; s21+=f.data[idx].s21db; er+=f.data[idx].er; ei+=f.data[idx].ei; });
+        avgs.push({ freq: sel[0].data[idx].freq, S11: s11/sel.length, S21: s21/sel.length, er: er/sel.length, ei: ei/sel.length });
+      }
+      return {
+        avgs,
+        meta: { nSamples: sel.length, names: sel.map(f => f.displayName || f.name || 'sample'), indices: Array.from(selectedAvgIndices) }
+      };
+    }
+
+    /** Importa a curva média (ε′, ε″, S11, S21) calculada em "Média de Amostras" para o módulo θ. */
+    function loadWCFromAverage() {
+      const pack = getAverageSeriesOrCompute();
+      if (!pack || !pack.avgs.length) {
+        setWCStatus('Nenhuma média disponível. Vá em "Média de Amostras", selecione as amostras e gere a média antes.', 'warn');
+        return;
+      }
+      const importAll = !!document.getElementById('wc-import-all-freq')?.checked;
+      let pts = pack.avgs;
+      if (!importAll) {
+        // 1 ponto de ressonância ≈ mínimo de S11 perto de 4,42 GHz
+        let best = pts[0], bestScore = Infinity;
+        for (const a of pts) {
+          const f = a.freq / 1e9;
+          const score = (Number.isFinite(a.S11) ? a.S11 : 0) + 0.01 * Math.abs(f - 4.42);
+          if (score < bestScore) { bestScore = score; best = a; }
+        }
+        pts = [best];
+      }
+      const sourceLabel = 'Média (' + (pack.meta?.nSamples || '?') + ' amostras)';
+      const added = pts.map(a => ({
+        id: 0,
+        epsReal: Number.isFinite(a.er) ? Number(a.er.toFixed(5)) : '',
+        epsImag: Number.isFinite(a.ei) ? Number(a.ei.toFixed(5)) : '',
+        s11: Number.isFinite(a.S11) ? Number(a.S11.toFixed(4)) : '',
+        s21: Number.isFinite(a.S21) ? Number(a.S21.toFixed(4)) : '',
+        frequency: Number((a.freq / 1e9).toFixed(6)),
+        depth: '',
+        weight: '',
+        gravWater: '',
+        tanDelta: (Number.isFinite(a.er) && Number.isFinite(a.ei) && a.er !== 0) ? Number((a.ei / a.er).toFixed(6)) : '',
+        thetaMeasured: '',
+        thetaTopp: '',
+        thetaToppPct: '',
+        _sourceFile: sourceLabel
+      }));
+      const baseId = wcRows.length;
+      added.forEach((r, idx) => r.id = baseId + idx + 1);
+      wcRows = wcRows.concat(added);
+      renderWCTable();
+      renderWCSourceList();
+      calculateWCFromPermittivity();
+      setWCStatus(`+${added.length} ponto(s) da média importado(s) (${sourceLabel}). θ calculado a partir de ε′. Próximo passo: preencher θ medido (se tiver) e executar RFR/SVR.`, 'ok');
+    }
+
+    /** Importa cada amostra selecionada na Média (1 linha por arquivo) com ε′/ε″ no ponto de ressonância — ideal para ML. */
+    function loadWCFromSelectedAvgSamples() {
+      const indices = (lastAverageMeta && lastAverageMeta.indices && lastAverageMeta.indices.length)
+        ? lastAverageMeta.indices
+        : Array.from(selectedAvgIndices);
+      const sel = indices.map(i => store[i]).filter(Boolean);
+      if (!sel.length) {
+        setWCStatus('Nenhuma amostra selecionada na Média. Em "Média de Amostras", marque as amostras desejadas.', 'warn');
+        return;
+      }
+      const importAll = !!document.getElementById('wc-import-all-freq')?.checked;
+      const added = [];
+      sel.forEach(file => {
+        const pts = file.data || [];
+        if (!pts.length) return;
+        const toRow = pt => ({
+          id: 0,
+          epsReal: Number.isFinite(pt.er) ? Number(pt.er.toFixed(5)) : '',
+          epsImag: Number.isFinite(pt.ei) ? Number(pt.ei.toFixed(5)) : '',
+          s11: Number.isFinite(pt.s11db) ? Number(pt.s11db.toFixed(4)) : '',
+          s21: Number.isFinite(pt.s21db) ? Number(pt.s21db.toFixed(4)) : '',
+          frequency: Number((pt.freq / 1e9).toFixed(6)),
+          depth: '',
+          weight: '',
+          gravWater: '',
+          tanDelta: (Number.isFinite(pt.er) && Number.isFinite(pt.ei) && pt.er !== 0) ? Number((pt.ei / pt.er).toFixed(6)) : '',
+          thetaMeasured: Number.isFinite(file.theta) ? file.theta : '',
+          thetaTopp: '',
+          thetaToppPct: '',
+          _sourceFile: (file.displayName || file.name || 'sample') + ' (via Média)'
+        });
+        if (importAll) {
+          pts.forEach(pt => added.push(toRow(pt)));
+        } else {
+          let best = pts[0], bestScore = Infinity;
+          for (const pt of pts) {
+            const f = pt.freq / 1e9;
+            const score = (Number.isFinite(pt.s11db) ? pt.s11db : 0) + 0.01 * Math.abs(f - 4.42);
+            if (score < bestScore) { bestScore = score; best = pt; }
+          }
+          added.push(toRow(best));
+        }
+      });
+      if (!added.length) {
+        setWCStatus('As amostras selecionadas não têm pontos válidos de permissividade.', 'warn');
+        return;
+      }
+      const baseId = wcRows.length;
+      added.forEach((r, idx) => r.id = baseId + idx + 1);
+      wcRows = wcRows.concat(added);
+      renderWCTable();
+      renderWCSourceList();
+      calculateWCFromPermittivity();
+      setWCStatus(`+${added.length} amostra(s) da Média importada(s) com ε′/ε″. θ extraído via Topp. Agora execute a análise estatística (RFR + SVR + 5-fold).`, 'ok');
+    }
+
+
     function loadWCFromViewer() {
       if (!store.length) {
         setWCStatus('Nenhuma amostra carregada no Visualizador Individual.', 'warn');
@@ -5160,6 +5536,8 @@
 
     function renderWCCharts() {
       if (!wcResults) return;
+      const wcResSec = document.getElementById('wc-results-section');
+      if (wcResSec) wcResSec.style.display = 'grid';
       const o = wcChartOpts();
       const y = wcResults.y;
       const r = wcResults.cv.rfr;
@@ -5245,6 +5623,8 @@
     function clearWCCharts() {
       [wcRFRChart, wcRFRParityChart, wcSVRChart, wcCompareChart].forEach(c => { if (c) c.destroy(); });
       wcRFRChart = wcRFRParityChart = wcSVRChart = wcCompareChart = null;
+      const wcResSec = document.getElementById('wc-results-section');
+      if (wcResSec) wcResSec.style.display = 'none';
     }
     function resetWCZoom(name) {
       const c = { wcRFRChart, wcRFRParityChart, wcSVRChart }[name];
@@ -5310,6 +5690,64 @@
     renderWCTable();
     renderWCFeatureList();
     initViewerDragDrop();
-  </script>
+
+// Sidebar helpers (UI only — does not alter analysis logic)
+function toggleSidebar() {
+  document.getElementById('app-sidebar').classList.toggle('open');
+  document.getElementById('sidebar-backdrop').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('app-sidebar').classList.remove('open');
+  document.getElementById('sidebar-backdrop').classList.remove('open');
+}
+
+// Update topbar title when switching tabs
+(function() {
+  const titles = {
+    viewer: { pt: 'Visualizador Individual', en: 'Individual Viewer' },
+    average: { pt: 'Média de Amostras', en: 'Sample Average' },
+    moisture: { pt: "Moisture % × ε'", en: "Moisture % × ε'" },
+    '3d': { pt: 'Ajuste de Superfície 3D', en: '3D Surface Fit' },
+    ph: { pt: 'Estudo de pH / ML', en: 'pH Study / ML' },
+    wc: { pt: 'Umidade θ / ML', en: 'Water Content θ / ML' },
+    faq: { pt: 'Dúvidas / FAQ', en: 'FAQ' },
+    updates: { pt: 'Updates', en: 'Updates' }
+  };
+  const origSetTab = window.setTab;
+  window.setTab = function(t) {
+    origSetTab(t);
+    const lang = (typeof currentLang !== 'undefined' && currentLang === 'en') ? 'en' : 'pt';
+    const el = document.getElementById('page-title');
+    if (el && titles[t]) el.textContent = titles[t][lang] || titles[t].pt;
+  };
+})();
+
+
+function openSettings() {
+  var drawer = document.getElementById('settings-drawer');
+  var backdrop = document.getElementById('settings-backdrop');
+  if (!drawer || !backdrop) {
+    console.error('Settings drawer elements not found');
+    return;
+  }
+  drawer.classList.add('open');
+  backdrop.classList.add('open');
+  drawer.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+}
+function closeSettings() {
+  var drawer = document.getElementById('settings-drawer');
+  var backdrop = document.getElementById('settings-backdrop');
+  if (drawer) {
+    drawer.classList.remove('open');
+    drawer.setAttribute('aria-hidden', 'true');
+  }
+  if (backdrop) backdrop.classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') { closeSettings(); closeSidebar(); }
+});
+</script>
 </body>
 </html>
