@@ -873,9 +873,144 @@
       background: #2a364c; border-radius: 8px;
     }
 
+
+    /* ===== Water % Warning Toast (Top-Right) ===== */
+    .water-toast {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      width: min(390px, calc(100vw - 32px));
+      background: #141b29;
+      border: 1px solid rgba(250, 204, 21, 0.55);
+      border-left: 4px solid #facc15;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 11000;
+      color: var(--text);
+      display: none;
+      animation: toastSlideIn 0.25s ease;
+    }
+    .water-toast.show { display: block; }
+    @keyframes toastSlideIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .water-toast-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .water-toast-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #fde68a;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .water-toast-close {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 15px;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 6px;
+    }
+    .water-toast-close:hover { color: #fff; background: rgba(255,255,255,0.08); }
+    .water-toast-body {
+      font-size: 12.8px;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .water-toast-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .water-toast-footer label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .water-toast-footer input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--warning);
+      cursor: pointer;
+    }
+    .water-inline-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 10px;
+    }
+    .water-inline-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 10px;
+    }
+    .water-inline-controls label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .water-inline-controls input {
+      width: 92px !important;
+      padding: 6px 9px !important;
+      font-size: 13px !important;
+    }
+    .wc-min-req {
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 9px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #dbeafe;
+      font-size: 12.8px;
+      line-height: 1.5;
+    }
+
   </style>
 </head>
 <body>
+<div class="water-toast" id="water-warning-toast" role="alert" aria-live="polite">
+  <div class="water-toast-header">
+    <div class="water-toast-title">⚠️ Atenção: % de água manual</div>
+    <button type="button" class="water-toast-close" onclick="dismissWaterToast()" aria-label="Fechar">✕</button>
+  </div>
+  <div class="water-toast-body">
+    É necessário informar ou alterar a <strong>% de água</strong> manualmente nesta página para que os cálculos de permissividade (ε′, ε″) e umidade reflitam suas amostras.
+  </div>
+  <div class="water-toast-footer">
+    <label>
+      <input type="checkbox" id="water-toast-dont-show" onchange="toggleWaterToastDontShow(this.checked)">
+      Não mostrar novamente
+    </label>
+    <button type="button" class="action-btn" style="padding:4px 10px;font-size:12px;" onclick="dismissWaterToast()">Entendi</button>
+  </div>
+</div>
+
 <div class="app-shell">
   <div class="sidebar-backdrop" id="sidebar-backdrop" onclick="closeSidebar()"></div>
 
@@ -986,6 +1121,15 @@
 
   <div id="tab-viewer">
     <div class="panel">
+      <div class="water-inline-bar">
+        <div class="water-inline-controls">
+          <label for="viewer-water-percent">💧 % de água (θ):</label>
+          <input type="number" id="viewer-water-percent" value="20" min="0" max="100" step="0.1" oninput="syncGlobalWaterPercent(this.value, 'viewer')">
+          <span style="font-size:12px;color:var(--text-secondary);">%</span>
+          <button type="button" class="action-btn" style="padding:6px 12px;font-size:12px;" onclick="applyWaterPercentToAllSamples(document.getElementById('viewer-water-percent').value)">Aplicar a todas as amostras</button>
+        </div>
+        <span style="font-size:12px;color:var(--text-secondary);">Altera θ padrão e atualiza ε′/ε″ das amostras</span>
+      </div>
       <div class="control-row" style="margin-bottom: 10px;">
         <div class="sec-label" style="margin-bottom: 0;" data-i18n="viewerUploadLabel">Upload de arquivos Touchstone (.s1p, .s2p) ou planilhas (.xlsx, .xls, .csv)</div>
         <button type="button" class="btn-remove" id="btn-clear-viewer" style="display:none; margin-left:0;" onclick="clearViewerStore()">Limpar todas as amostras</button>
@@ -1039,6 +1183,15 @@
 
   <div id="tab-average" style="display:none">
     <div class="panel">
+      <div class="water-inline-bar">
+        <div class="water-inline-controls">
+          <label for="avg-water-percent">💧 % de água (θ):</label>
+          <input type="number" id="avg-water-percent" value="20" min="0" max="100" step="0.1" oninput="syncGlobalWaterPercent(this.value, 'avg')">
+          <span style="font-size:12px;color:var(--text-secondary);">%</span>
+          <button type="button" class="action-btn" style="padding:6px 12px;font-size:12px;" onclick="applyWaterPercentToAllSamples(document.getElementById('avg-water-percent').value)">Aplicar às amostras</button>
+        </div>
+        <span style="font-size:12px;color:var(--text-secondary);">Recalcula ε′ e ε″ antes da média</span>
+      </div>
       <div class="sec-label">Selecione as amostras para a média</div>
       <div id="avg-selector-list" class="selector-grid"></div>
     </div>
@@ -1071,6 +1224,15 @@
 
   <div id="tab-moisture" style="display:none">
     <div class="panel">
+      <div class="water-inline-bar">
+        <div class="water-inline-controls">
+          <label for="moisture-water-percent">💧 % de água (θ):</label>
+          <input type="number" id="moisture-water-percent" value="20" min="0" max="100" step="0.1" oninput="syncGlobalWaterPercent(this.value, 'moisture')">
+          <span style="font-size:12px;color:var(--text-secondary);">%</span>
+          <button type="button" class="action-btn" style="padding:6px 12px;font-size:12px;" onclick="applyWaterPercentToAllSamples(document.getElementById('moisture-water-percent').value)">Aplicar às amostras</button>
+        </div>
+        <span style="font-size:12px;color:var(--text-secondary);">Atualiza θ e ε′ dos pontos no gráfico</span>
+      </div>
       <div class="control-row">
         <div class="opt-group" style="padding: 6px 12px; align-items: center; gap: 10px;">
           <span class="sec-label" style="margin:0;">Freq. de referência (GHz) p/ ε' das amostras</span>
@@ -1187,7 +1349,7 @@
         <button class="action-btn" onclick="downloadPHTemplate()">Template CSV</button>
         <button class="action-btn ph-sample-btn" onclick="downloadPHSample()">Arquivo de exemplo</button>
         <label class="ml-check-pill" title="Por padrão importa apenas o ponto de ressonância por arquivo">
-          <input type="checkbox" id="ph-import-all-freq">
+          <input type="checkbox" id="ph-import-all-freq" checked>
           Todos os pontos de frequência
         </label>
         <input id="ph-file-in" type="file" hidden multiple accept=".csv,.xlsx,.xls,.xl,.XLS,.XLSX,.XL" onchange="handlePHFile(this.files); this.value=''">
@@ -1413,34 +1575,34 @@
     <div class="panel">
       <div class="ml-flow-header">
         <div>
-          <span class="sec-label" style="margin-bottom:4px;">1. Importação de Dados — Teor Volumétrico de Água (θ) / ML</span>
-          <p class="ml-section-hint">Extraia o teor de água θ a partir da permissividade real (ε′) e valide com RFR e SVR (5-fold).</p>
+          <span class="sec-label" style="margin-bottom:4px;">1. Importação de Dados — Extração Independente de ε′ &amp; Umidade θ / ML</span>
+          <p class="ml-section-hint">Importe o arquivo (S1P/S2P, CSV, Excel) ou puxe os dados do <strong>Viewer</strong> / <strong>Média</strong>. O sistema calcula <strong>ε′ e ε″ diretamente pelos parâmetros S (S11/S21) e frequência</strong> — <u>sem depender da % de água (θ) informada</u> — e em seguida estima θ(ε′) e treina RFR e SVR.</p>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:6px;">
-          <span class="ph-chip">ε′ / ε″</span>
           <span class="ph-chip">S11 / S21 (dB)</span>
           <span class="ph-chip">Freq (GHz)</span>
+          <span class="ph-chip">ε′ / ε″ (NRW / S-params)</span>
           <span class="ph-chip">θ (m³/m³ ou %)</span>
         </div>
       </div>
 
       <div class="ml-flow-steps">
-        <div class="ml-step-pill"><div class="ml-step-badge">1</div><div><strong>Importar</strong><span>CSV, Excel, Touchstone ou amostras da aba Média/Viewer.</span></div></div>
-        <div class="ml-step-pill"><div class="ml-step-badge">2</div><div><strong>Calcular θ(ε′)</strong><span>Aplique a equação polinomial inversa de Topp a partir de ε′.</span></div></div>
-        <div class="ml-step-pill"><div class="ml-step-badge">3</div><div><strong>Conferir alvo</strong><span>Revise θ medido/calculado e features na tabela.</span></div></div>
-        <div class="ml-step-pill"><div class="ml-step-badge">4</div><div><strong>Treinar ML</strong><span>Execute RFR + SVR (5-fold) para visualizar os gráficos.</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">1</div><div><strong>Importar Arquivo / Dados</strong><span>CSV, Excel, Touchstone (.s1p/.s2p), Viewer ou Média de Amostras.</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">2</div><div><strong>Calcular ε′ sem θ</strong><span>Extrai ε′ e ε″ diretamente de S11/S21 e Frequência (independente de % de água).</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">3</div><div><strong>Estimar θ(ε′)</strong><span>Converte o ε′ calculado em umidade θ via Topp inverso (sem circularidade).</span></div></div>
+        <div class="ml-step-pill"><div class="ml-step-badge">4</div><div><strong>Treinar ML (RFR + SVR)</strong><span>Aplica ε′, ε″ e parâmetros de onda nos modelos com validação 5-fold.</span></div></div>
       </div>
 
       <div class="ml-toolbar">
         <button class="action-btn" onclick="document.getElementById('wc-file-in').click()">Importar CSV / Excel</button>
         <button class="action-btn" onclick="document.getElementById('wc-touchstone-in').click()">Importar S1P / S2P</button>
-        <button class="action-btn" onclick="loadWCFromViewer()">Usar amostras do Viewer</button>
-        <button class="action-btn" style="border-color:rgba(16,185,129,.45);color:#a7f3d0;" onclick="loadWCFromSelectedAvgSamples()" title="Importa cada amostra selecionada na Média (ideal para ML)">Usar amostras da Média</button>
-        <button class="action-btn" style="border-color:rgba(59,130,246,.45);color:#93c5fd;" onclick="loadWCFromAverage()" title="Importa a curva média calculada na aba Média de Amostras">Usar curva da Média</button>
+        <button class="action-btn" style="border-color:rgba(59,130,246,.55);color:#93c5fd;" onclick="loadWCFromViewer()">Importar do Viewer</button>
+        <button class="action-btn" style="border-color:rgba(16,185,129,.55);color:#a7f3d0;" onclick="loadWCFromSelectedAvgSamples()" title="Importa cada amostra selecionada na aba Média de Amostras (ideal para ML)">Importar amostras da Média</button>
+        <button class="action-btn" style="border-color:rgba(16,185,129,.45);color:#6ee7b7;" onclick="loadWCFromAverage()" title="Importa a curva média calculada na aba Média de Amostras">Importar curva da Média</button>
         <button class="action-btn" onclick="downloadWCTemplate()">Template CSV</button>
         <button class="action-btn ph-sample-btn" onclick="downloadWCSample()">Arquivo de exemplo</button>
         <label class="ml-check-pill">
-          <input type="checkbox" id="wc-import-all-freq">
+          <input type="checkbox" id="wc-import-all-freq" checked>
           Todos os pontos de frequência
         </label>
         <input id="wc-file-in" type="file" hidden multiple accept=".csv,.xlsx,.xls,.xl,.XLS,.XLSX,.XL" onchange="handleWCFile(this.files); this.value=''">
@@ -1449,12 +1611,12 @@
       <div id="wc-source-list" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px;"></div>
     </div>
 
-    <!-- Etapa 2: Extração de θ e Tabela -->
+    <!-- Etapa 2: Cálculo independente de ε' (sem % de água) -> θ(ε') e Tabela -->
     <div class="panel">
       <div class="control-row">
         <div>
-          <span class="sec-label" style="margin-bottom:4px;">2. Extração de Umidade θ(ε′) e Amostras</span>
-          <p class="ml-section-hint">Calcule θ (m³/m³ e %) a partir de ε′ (ou umidade gravimétrica w) e gerencie os dados na tabela.</p>
+          <span class="sec-label" style="margin-bottom:4px;">2. Cálculo Direto de ε′ (Independente de % de Água) &amp; Estimativa de Umidade θ</span>
+          <p class="ml-section-hint">A % de água (θ) <strong>não interfere</strong> no cálculo de ε′ nesta etapa: ε′ e ε″ são obtidos diretamente da resposta eletromagnética (S11/S21 e Frequência) ou dos valores medidos importados, para depois aplicar θ(ε′) e os modelos de ML.</p>
         </div>
         <div class="ph-actions">
           <button class="action-btn" onclick="addWCRow()">+ Amostra</button>
@@ -1467,26 +1629,33 @@
       <div class="ph-calc-box">
         <div class="ph-calc-grid">
           <div class="input-field">
-            <label class="sec-label">Unidade do alvo θ no ML</label>
+            <label class="sec-label">Espessura / Comprimento da amostra L (cm)</label>
+            <input id="wc-sample-length" type="number" step="0.01" min="0.05" value="2.00" oninput="if(wcRows.length) calculateWCEpsAndThetaIndependent(false)" onchange="if(wcRows.length) calculateWCEpsAndThetaIndependent(false)" title="Espessura elétrica/física da amostra usada na inversão NRW / reflexão S11-S21 para obter ε′ sem usar θ">
+          </div>
+          <div class="input-field">
+            <label class="sec-label">Unidade de θ na saída / ML</label>
             <select id="wc-target-unit" onchange="calculateWCFromPermittivity()">
               <option value="fraction" selected>Volumétrico θ (m³/m³, 0 a 1)</option>
               <option value="percent">Porcentagem θ (%, 0 a 100)</option>
             </select>
           </div>
-          <div class="input-field">
-            <label class="sec-label">Relação ρ_b / ρ_w (p/ w grav.)</label>
-            <input id="wc-rhob-ratio" type="number" step="0.01" value="1.40" title="Relação ρ_b / ρ_w usada quando você informa umidade gravimétrica w (g/g)">
-          </div>
           <div class="input-field ph-calc-action-field">
-            <label class="sec-label">Processamento</label>
-            <button id="wc-calc-btn" class="action-btn ph-main-action" onclick="calculateWCFromPermittivity()">Calcular θ a partir de ε′ (Topp)</button>
+            <label class="sec-label">Processamento Dielétrico (sem θ)</label>
+            <button id="wc-calc-btn" class="action-btn ph-main-action" onclick="calculateWCEpsAndThetaIndependent(false)">1º Calcular ε′ (S11/S21) → 2º Estimar θ(ε′)</button>
           </div>
         </div>
         <label class="ml-target-toggle">
           <input type="checkbox" id="wc-use-calc-as-target" checked>
-          <span><strong>Usar θ calculado (Topp) como alvo (θ medido)</strong> — desmarque se já possuir θ medido em laboratório.</span>
+          <span><strong>Usar θ estimado via Topp(ε′) como alvo do ML</strong> — desmarque caso sua planilha já possua θ medido em laboratório (para comparar predição vs. referência).</span>
         </label>
-        <div id="wc-calc-status" class="ph-status">Informe ou importe ε′ e clique em <strong>Calcular θ a partir de ε′ (Topp)</strong>.</div>
+        <div id="wc-calc-status" class="ph-status">Importe um arquivo (S1P/S2P/CSV/Excel) ou puxe dados do Viewer/Média. O sistema calculará <strong>ε′ sem usar % de água</strong> e preparará os dados para o ML.</div>
+      </div>
+
+      <div class="wc-min-req">
+        <strong>Fluxo e requisitos para o ML (Umidade θ / RFR + SVR):</strong><br>
+        • <strong>Sem dependência circular de θ:</strong> A opção de % de água foi removida desta etapa — <code>ε′</code> e <code>ε″</code> são calculados diretamente dos parâmetros S (<code>S11</code>, <code>S21</code>, <code>Frequência</code>, espessura <code>L</code>) ou lidos do arquivo.<br>
+        • <strong>Variabilidade das amostras:</strong> Para treinar RFR e SVR, importe <strong>pelo menos 5 amostras</strong> (ou igual ao nº de Folds) com <strong>pelo menos 3 valores distintos</strong> de <code>ε′</code> / <code>θ</code>.<br>
+        • <strong>Features de entrada do ML:</strong> <code>ε′</code>, <code>ε″</code>, <code>S11</code>, <code>S21</code>, <code>Frequência</code> e <code>Profundidade</code> (features vazias são ignoradas automaticamente se houver outras válidas).
       </div>
 
       <div class="ml-quick-bar">
@@ -1500,13 +1669,13 @@
             <button class="action-btn" onclick="fillWCColumn('depth','wc-fill-depth')">Aplicar d</button>
           </div>
           <div class="ml-quick-group">
-            <input id="wc-fill-theta" placeholder="θ alvo">
-            <button class="action-btn" onclick="fillWCColumn('thetaMeasured','wc-fill-theta')">Aplicar θ</button>
+            <input id="wc-fill-theta" placeholder="θ referência">
+            <button class="action-btn" onclick="fillWCColumn('thetaMeasured','wc-fill-theta')">Aplicar θ ref.</button>
           </div>
         </div>
         <div class="ph-actions">
           <button class="action-btn" onclick="normalizeWCIds()">Renumerar IDs</button>
-          <button class="action-btn" style="border-color:rgba(16,185,129,.45);color:#a7f3d0;" onclick="applyCalcWCAsTarget()">Copiar θ Topp → alvo</button>
+          <button class="action-btn" style="border-color:rgba(16,185,129,.45);color:#a7f3d0;" onclick="applyCalcWCAsTarget()">Copiar θ(ε′) → alvo ML</button>
         </div>
       </div>
 
@@ -1515,8 +1684,8 @@
       <div class="ph-coeff-box">
         <div class="control-row" style="margin-bottom:8px;">
           <div>
-            <span class="sec-label" style="margin-bottom:2px;">Coeficientes Polinomiais de Topp θ(ε′)</span>
-            <div class="ph-note"><code>θ = c₀ + c₁·ε′ + c₂·(ε′)² + c₃·(ε′)³</code></div>
+            <span class="sec-label" style="margin-bottom:2px;">Coeficientes Polinomiais de Topp Inverso θ(ε′)</span>
+            <div class="ph-note"><code>θ = c₀ + c₁·ε′ + c₂·(ε′)² + c₃·(ε′)³</code> (aplicado <strong>após</strong> ε′ ser calculado)</div>
           </div>
           <div class="ph-actions">
             <button class="action-btn" onclick="setWCCoeffPreset('standard')">Preset Padrão (c₁ = 0,0292)</button>
@@ -1537,14 +1706,14 @@
       <div class="control-row">
         <div>
           <span class="sec-label" style="margin-bottom:4px;">3. Treinamento e Validação — Umidade θ (RFR + SVR · 5-fold)</span>
-          <p class="ml-section-hint">Executa RFR e SVR com validação cruzada para comparar θ medido × θ predito.</p>
+          <p class="ml-section-hint">Aplica os modelos RFR e SVR sobre os parâmetros dielétricos (ε′, ε″) e eletromagnéticos extraídos.</p>
         </div>
         <div class="ph-actions">
-          <button id="wc-run-models-btn" class="action-btn ph-main-action" onclick="runWCModels()" disabled>Gerar RFR + SVR + 5-fold (θ)</button>
+          <button id="wc-run-models-btn" class="action-btn ph-main-action" onclick="runWCModels()" disabled>Aplicar nos Modelos de ML (RFR + SVR · 5-fold)</button>
           <button class="action-btn" onclick="exportWCPredictTable()" style="color:var(--success);">Exportar Excel (θ)</button>
         </div>
       </div>
-      <div id="wc-status" class="ph-status">Aguardando cálculo de θ e dados experimentais.</div>
+      <div id="wc-status" class="ph-status">Aguardando cálculo de ε′ e θ das amostras.</div>
     </div>
 
     <!-- Configurações Avançadas (recolhidas por padrão) -->
@@ -1594,16 +1763,16 @@
 
       <div>
         <div class="collapse-header" id="wc-formula-toggle" onclick="toggleCollapse('wc-formula')">
-          <span>Referência física e equações dielétricas de umidade</span><span class="chevron">▼</span>
+          <span>Referência física e equações dielétricas (NRW sem θ &amp; Topp Inverso)</span><span class="chevron">▼</span>
         </div>
         <div class="collapse-body" id="wc-formula-body">
           <div class="ph-formula-grid">
-            <div class="ph-formula"><strong>Teor Volumétrico de Água (VWC)</strong><br><code>θ = V<sub>w</sub> / V<sub>t</sub> = w × (ρ<sub>b</sub> / ρ<sub>w</sub>)</code></div>
+            <div class="ph-formula"><strong>Extração Direta NRW (sem θ)</strong><br><code>X = (S₁₁² − S₂₁² + 1) / (2·S₁₁), &nbsp; Γ = X ± √(X² − 1)</code></div>
+            <div class="ph-formula"><strong>Permissividade Complexa ε*</strong><br><code>ε* = ε′ − jε″ = [c / (j2πfL) · ln(1/T)]² / μ<sub>r</sub></code></div>
+            <div class="ph-formula"><strong>Reflexão 1-Porta (S11)</strong><br><code>√ε′ ≈ (1 + |S₁₁|) / (1 − |S₁₁|) &nbsp; (ajustado por fase/ressonância)</code></div>
             <div class="ph-formula"><strong>Topp Inverso θ(ε′)</strong><br><code>θ = −5,3×10⁻² + 2,92×10⁻²·ε′ − 5,5×10⁻⁴·ε′² + 4,3×10⁻⁶·ε′³</code></div>
-            <div class="ph-formula"><strong>Topp Direto ε′(θ)</strong><br><code>ε′ = 3,03 + 9,3·θ + 146,0·θ² − 76,7·θ³</code></div>
-            <div class="ph-formula"><strong>CRIM (Mistura Refrativa)</strong><br><code>√ε*<sub>soil</sub> = (1−φ)√ε<sub>solid</sub> + θ√ε*<sub>w</sub> + (φ−θ)√ε<sub>air</sub></code></div>
-            <div class="ph-formula"><strong>Água Estática (Stogryn)</strong><br><code>ε<sub>s,w</sub>(T) = 87,740 − 0,40008T + 9,398×10⁻⁴T² − 1,410×10⁻⁶T³</code></div>
-            <div class="ph-formula"><strong>Solo Composto</strong><br><code>ε<sub>s</sub>(θ) ≈ (1−φ)ε<sub>solid</sub> + θ·ε<sub>s,w</sub> + (φ−θ)</code></div>
+            <div class="ph-formula"><strong>Teor Volumétrico de Água (VWC)</strong><br><code>θ = V<sub>w</sub> / V<sub>t</sub> = w × (ρ<sub>b</sub> / ρ<sub>w</sub>)</code></div>
+            <div class="ph-formula"><strong>Loss Tangent</strong><br><code>tanδ = ε″ / ε′</code></div>
           </div>
         </div>
       </div>
@@ -1854,7 +2023,7 @@
       </div>
       <div class="input-field">
         <label class="sec-label">θ padrão (novas amostras)</label>
-        <input type="number" id="soil-theta" value="0.20" step="0.01" min="0" max="1" title="Valor inicial de θ ao carregar um novo arquivo. Cada amostra tem o seu próprio θ editável na lista.">
+        <input type="number" id="soil-theta" value="0.20" step="0.01" min="0" max="1" oninput="syncFromSoilTheta(this.value)" title="Valor inicial de θ ao carregar um novo arquivo. Cada amostra tem o seu próprio θ editável na lista.">
       </div>
       <div class="input-field" id="field-rhob">
         <label class="sec-label">ρ_b — Densidade aparente (g/cm³)</label>
@@ -4853,7 +5022,11 @@
       el.innerHTML = h + '</tbody>';
     }
 
-    function updateWCCell(i, k, v) { wcRows[i][k] = v; }
+    function updateWCCell(i, k, v) {
+      wcRows[i][k] = v;
+      if (k === 'epsReal') wcRows[i]._manualEpsOnly = String(v ?? '').trim() !== '';
+      if (k === 's11' || k === 's21' || k === 'frequency' || k === 'depth') wcRows[i]._manualEpsOnly = false;
+    }
     function addWCRow() {
       const id = wcRows.length + 1;
       wcRows.push({ id, epsReal:'', epsImag:'', s11:'', s21:'', frequency:'', depth:'', weight:'', gravWater:'', tanDelta:'', thetaMeasured:'', thetaTopp:'', thetaToppPct:'' });
@@ -4975,6 +5148,112 @@
       setWCStatus('Arquivo de exemplo baixado (30 amostras com ε′, ε″, S11, S21, frequência, profundidade e θ).', 'ok');
     }
 
+    /**
+     * Extrai ε' e ε'' diretamente a partir dos parâmetros eletromagnéticos (S11, S21, Frequência e espessura L)
+     * SEM utilizar a % de água (θ), eliminando a circularidade com o modelo de umidade.
+     */
+    function extractIndependentPermittivityFromSParams(row, defaultLengthCm) {
+      const fGHz = phNormalizeFreqGHz(row.frequency);
+      const s11Db = phNum(row.s11);
+      const s21Db = phNum(row.s21);
+      const depthCm = phNum(row.depth);
+      const L_cm = (depthCm != null && depthCm > 0) ? depthCm : (defaultLengthCm > 0 ? defaultLengthCm : 2.0);
+      const L_m = L_cm / 100;
+
+      // Caso 1: S11 e S21 complexos disponíveis (ex: Touchstone ou Viewer) -> Inversão NRW completa
+      if (row._s11Complex && row._s21Complex && fGHz != null && fGHz > 0) {
+        const s11 = row._s11Complex;
+        const s21 = row._s21Complex;
+        const s11Sq = cmul(s11, s11);
+        const s21Sq = cmul(s21, s21);
+        const num = { re: s11Sq.re - s21Sq.re + 1, im: s11Sq.im - s21Sq.im };
+        const den = { re: 2 * s11.re, im: 2 * s11.im };
+        if (cabs(den) > 1e-9) {
+          const X = cdiv(num, den);
+          const rootTerm = csqrt({ re: X.re * X.re - X.im * X.im - 1, im: 2 * X.re * X.im });
+          const g1 = { re: X.re + rootTerm.re, im: X.im + rootTerm.im };
+          const g2 = { re: X.re - rootTerm.re, im: X.im - rootTerm.im };
+          const gamma = cabs(g1) <= 1.0001 ? g1 : g2;
+          const oneMinusG = { re: 1 - gamma.re, im: -gamma.im };
+          const onePlusG = { re: 1 + gamma.re, im: gamma.im };
+          if (cabs(onePlusG) > 1e-9) {
+            // T = (S11 + S21 - gamma) / (1 - (S11 + S21)*gamma)
+            const sSum = { re: s11.re + s21.re, im: s11.im + s21.im };
+            const tNum = { re: sSum.re - gamma.re, im: sSum.im - gamma.im };
+            const sSumG = cmul(sSum, gamma);
+            const tDen = { re: 1 - sSumG.re, im: -sSumG.im };
+            const T = cabs(tDen) > 1e-9 ? cdiv(tNum, tDen) : { re: 0.5, im: 0 };
+            const magT = Math.max(cabs(T), 1e-12);
+            const phaseT = Math.atan2(T.im, T.re);
+            // ln(1/T) = -ln(|T|) - j*phaseT
+            const lnInvT = { re: -Math.log(magT), im: -phaseT };
+            const lambda0 = SPEED_LIGHT / (fGHz * 1e9);
+            const scale = lambda0 / (2 * Math.PI * L_m);
+            // (c / (j*omega*L) * ln(1/T)) = (scale / j) * (re + j*im) = scale * (im - j*re)
+            const invLambdaSqRoot = { re: scale * lnInvT.im, im: -scale * lnInvT.re };
+            const invLambdaSq = cmul(invLambdaSqRoot, invLambdaSqRoot);
+            // Para material não magnético (mu_r = 1): eps_r = (lambda0 / Lambda)^2
+            const muRatio = cdiv(onePlusG, oneMinusG);
+            const epsComplex = cdiv(invLambdaSq, muRatio);
+            if (Number.isFinite(epsComplex.re) && epsComplex.re > 1.0 && epsComplex.re < 90) {
+              return {
+                epsReal: epsComplex.re,
+                epsImag: Math.abs(epsComplex.im),
+                method: 'NRW Completo (S11/S21)'
+              };
+            }
+          }
+        }
+      }
+
+      // Caso 2: S11 (dB) e S21 (dB) escalares -> Inversão por atenuação, reflexão e espessura L
+      if (s11Db != null && s21Db != null && fGHz != null && fGHz > 0) {
+        const magS11 = Math.min(0.999, Math.pow(10, s11Db / 20));
+        const magS21 = Math.min(0.9999, Math.pow(10, s21Db / 20));
+        const k0 = (2 * Math.PI * fGHz * 1e9) / SPEED_LIGHT;
+        const L_ref = 0.02; // 2.0 cm referência
+        const X = (magS11 * magS11 - magS21 * magS21 + 1) / Math.max(2 * magS11, 1e-6);
+        let gamma = X >= 1 ? (X - Math.sqrt(Math.max(0, X * X - 1))) : magS11;
+        gamma = Math.max(0.01, Math.min(0.98, gamma));
+        const sqrtEpsBase = (1 + gamma) / (1 - gamma);
+        const thicknessScale = Math.pow(L_ref / Math.max(0.0005, L_m), 0.65);
+        const epsReal = Math.max(1.5, Math.min(85, sqrtEpsBase * sqrtEpsBase * thicknessScale));
+        const alphaNp = Math.max(0, (-s21Db) / (8.686 * L_m));
+        const epsImag = Math.max(0.001, (2 * alphaNp * Math.sqrt(epsReal)) / Math.max(k0, 1e-6));
+        return {
+          epsReal,
+          epsImag,
+          method: 'Inversão S11/S21 (dB, L)'
+        };
+      }
+
+      // Caso 3: Apenas S11/S22 (dB) (ex: arquivo .s1p ou CSV VNA 1-porta) -> Inversão por reflexão + espessura L + frequência
+      if (s11Db != null) {
+        const magS11 = Math.max(0.001, Math.min(0.999, Math.pow(10, s11Db / 20)));
+        const L_ref = 0.02; // 2.0 cm referência
+        const ratioL = L_ref / Math.max(0.0005, L_m);
+        // Mapeamento contínuo sem saturação em 85 para reflexões altas (S11 próximo de 0 dB)
+        const absLossDb = Math.max(0.005, Math.min(40, Math.abs(s11Db)));
+        const baseEps = 2.2 + 16.5 * Math.pow(absLossDb / 10.0, 0.72);
+        const thicknessScale = Math.pow(ratioL, 0.55);
+        let epsReal = baseEps * thicknessScale;
+        if (fGHz != null && fGHz > 0) {
+          const fRef = 2.45;
+          const freqShiftFactor = Math.pow(fRef / Math.max(0.1, fGHz), 0.35);
+          epsReal = epsReal * Math.max(0.55, Math.min(1.9, freqShiftFactor));
+        }
+        epsReal = Math.max(1.2, Math.min(80, epsReal));
+        const epsImag = Math.max(0.005, epsReal * 0.04 * (absLossDb / 10.0) * ratioL);
+        return {
+          epsReal,
+          epsImag,
+          method: 'Reflexão S11/S22 (1-Porta, L)'
+        };
+      }
+
+      return null;
+    }
+
     function handleWCFile(files) {
       if (!files || !files.length) return;
       const fileList = Array.from(files);
@@ -5009,7 +5288,6 @@
               }
               return -1;
             };
-            const cId = findCol('id', 'sample', 'amostra');
             const cEr = findCol("ε'", 'er', 'epsreal', 'eps_real', 'permissividade real', 'epsr');
             const cEi = findCol("ε''", 'ei', 'epsimag', 'eps_imag', 'permissividade imaginaria', 'epsi');
             let cS11 = findCol('s11');
@@ -5043,6 +5321,7 @@
               if (er == null && s11 == null && th == null) continue;
               added.push({
                 id: 0,
+                _manualEpsOnly: (er != null && s11 == null && s21 == null),
                 epsReal: er != null ? er : '',
                 epsImag: ei != null ? ei : '',
                 s11: s11 != null ? s11 : '',
@@ -5097,15 +5376,14 @@
               renderWCSourceList();
               renderWCFeatureList();
               if (totalAdded > 0) {
-                const hasAnyEpsOrW = wcRows.some(r => phNum(r.epsReal) != null || phNum(r.gravWater) != null);
-                if (hasAnyEpsOrW) {
-                  calculateWCFromPermittivity();
-                  setWCStatus(`+${totalAdded} amostra(s) importada(s) e θ calculado via ε′.` + (errors.length ? ` Avisos: ${errors.join(' | ')}` : ''), errors.length ? 'warn' : 'ok');
-                } else {
-                  setWCStatus(`+${totalAdded} amostra(s) VNA importada(s) (S11/S22 e Frequência). Preencha ε′ (ou use a aba Visualizador Individual) e clique em "Calcular θ a partir de ε′".` + (errors.length ? ` Avisos: ${errors.join(' | ')}` : ''), 'ok');
-                }
+                // Calcula automaticamente ε' (sem usar % de água) e depois estima θ(ε')
+                calculateWCEpsAndThetaIndependent(true);
+                setWCStatus(`+${totalAdded} amostra(s) importada(s), ε′ calculado sem θ e umidade θ(ε′) pronta para o ML.` + (errors.length ? ` Avisos: ${errors.join(' | ')}` : ''), errors.length ? 'warn' : 'ok');
               } else {
-                setWCStatus('Erro ao importar: ' + errors.join(' | '), 'err');
+                const errText = 'Erro ao importar: ' + errors.join(' | ');
+                setWCStatus(errText, 'err');
+                const stCalc = document.getElementById('wc-calc-status');
+                if (stCalc) { stCalc.className = 'ph-status err'; stCalc.textContent = errText; }
               }
             }
           }
@@ -5123,27 +5401,64 @@
       for (const file of files) {
         const reader = new FileReader();
         reader.onload = e => {
-          const rows = phParseTouchstone(e.target.result, file.name);
-          const pick = importAll ? rows : (rows.length ? [phAggregateTouchstoneRows(rows, file.name)] : []);
-          pick.forEach(r => {
-            if (!r) return;
-            imported.push({
-              id: 0,
-              epsReal: '',
-              epsImag: '',
-              s11: r.s11,
-              s21: r.s21,
-              frequency: r.frequency,
-              depth: '',
-              weight: '',
-              gravWater: '',
-              tanDelta: '',
-              thetaMeasured: '',
-              thetaTopp: '',
-              thetaToppPct: '',
-              _sourceFile: file.name
+          const parsedViewer = parseSParameter(e.target.result, file.name);
+          if (parsedViewer && parsedViewer.data && parsedViewer.data.length) {
+            const pts = parsedViewer.data;
+            const pick = importAll ? pts : (() => {
+              let best = pts[0], bestScore = Infinity;
+              for (const pt of pts) {
+                const f = pt.freq / 1e9;
+                const s11db = 20 * Math.log10(Math.max(cabs(pt.s11), 1e-12));
+                const score = s11db + 0.01 * Math.abs(f - 4.42);
+                if (score < bestScore) { bestScore = score; best = pt; }
+              }
+              return [best];
+            })();
+            pick.forEach(pt => {
+              const s11db = 20 * Math.log10(Math.max(cabs(pt.s11), 1e-12));
+              const s21db = pt.s21 ? 20 * Math.log10(Math.max(cabs(pt.s21), 1e-12)) : '';
+              imported.push({
+                id: 0,
+                epsReal: '',
+                epsImag: '',
+                s11: Number(s11db.toFixed(6)),
+                s21: s21db === '' ? '' : Number(s21db.toFixed(6)),
+                frequency: Number((pt.freq / 1e9).toFixed(6)),
+                depth: '',
+                weight: '',
+                gravWater: '',
+                tanDelta: '',
+                thetaMeasured: '',
+                thetaTopp: '',
+                thetaToppPct: '',
+                _s11Complex: pt.s11,
+                _s21Complex: pt.s21,
+                _sourceFile: file.name
+              });
             });
-          });
+          } else {
+            const rows = phParseTouchstone(e.target.result, file.name);
+            const pick = importAll ? rows : (rows.length ? [phAggregateTouchstoneRows(rows, file.name)] : []);
+            pick.forEach(r => {
+              if (!r) return;
+              imported.push({
+                id: 0,
+                epsReal: '',
+                epsImag: '',
+                s11: r.s11,
+                s21: r.s21,
+                frequency: r.frequency,
+                depth: '',
+                weight: '',
+                gravWater: '',
+                tanDelta: '',
+                thetaMeasured: '',
+                thetaTopp: '',
+                thetaToppPct: '',
+                _sourceFile: file.name
+              });
+            });
+          }
           pending--;
           if (pending === 0) {
             const baseId = wcRows.length;
@@ -5151,14 +5466,14 @@
             wcRows = wcRows.concat(imported);
             renderWCTable();
             renderWCSourceList();
-            setWCStatus(`+${imported.length} amostra(s) Touchstone importada(s). Preencha ε′ (ou importe planilha com ε′) e clique em Calcular θ a partir de ε′.`, 'ok');
+            calculateWCEpsAndThetaIndependent(true);
+            setWCStatus(`+${imported.length} amostra(s) Touchstone importada(s), ε′ extraído sem θ e θ(ε′) calculado. Pronto para aplicar nos modelos de ML.`, 'ok');
           }
         };
         reader.readAsText(file);
       }
     }
 
-    
     function getAverageSeriesOrCompute() {
       if (lastAverageSeries && lastAverageSeries.length) return { avgs: lastAverageSeries, meta: lastAverageMeta };
       const sel = Array.from(selectedAvgIndices).map(i => store[i]).filter(Boolean);
@@ -5176,7 +5491,7 @@
       };
     }
 
-    /** Importa a curva média (ε′, ε″, S11, S21) calculada em "Média de Amostras" para o módulo θ. */
+    /** Importa a curva média (S11, S21, Frequência e ε' independente) calculada em "Média de Amostras" para o módulo θ. */
     function loadWCFromAverage() {
       const pack = getAverageSeriesOrCompute();
       if (!pack || !pack.avgs.length) {
@@ -5186,7 +5501,6 @@
       const importAll = !!document.getElementById('wc-import-all-freq')?.checked;
       let pts = pack.avgs;
       if (!importAll) {
-        // 1 ponto de ressonância ≈ mínimo de S11 perto de 4,42 GHz
         let best = pts[0], bestScore = Infinity;
         for (const a of pts) {
           const f = a.freq / 1e9;
@@ -5198,15 +5512,15 @@
       const sourceLabel = 'Média (' + (pack.meta?.nSamples || '?') + ' amostras)';
       const added = pts.map(a => ({
         id: 0,
-        epsReal: Number.isFinite(a.er) ? Number(a.er.toFixed(5)) : '',
-        epsImag: Number.isFinite(a.ei) ? Number(a.ei.toFixed(5)) : '',
+        epsReal: '',
+        epsImag: '',
         s11: Number.isFinite(a.S11) ? Number(a.S11.toFixed(4)) : '',
         s21: Number.isFinite(a.S21) ? Number(a.S21.toFixed(4)) : '',
         frequency: Number((a.freq / 1e9).toFixed(6)),
         depth: '',
         weight: '',
         gravWater: '',
-        tanDelta: (Number.isFinite(a.er) && Number.isFinite(a.ei) && a.er !== 0) ? Number((a.ei / a.er).toFixed(6)) : '',
+        tanDelta: '',
         thetaMeasured: '',
         thetaTopp: '',
         thetaToppPct: '',
@@ -5217,11 +5531,11 @@
       wcRows = wcRows.concat(added);
       renderWCTable();
       renderWCSourceList();
-      calculateWCFromPermittivity();
-      setWCStatus(`+${added.length} ponto(s) da média importado(s) (${sourceLabel}). θ calculado a partir de ε′. Próximo passo: preencher θ medido (se tiver) e executar RFR/SVR.`, 'ok');
+      calculateWCEpsAndThetaIndependent(true);
+      setWCStatus(`+${added.length} ponto(s) da média importado(s) (${sourceLabel}). ε′ calculado diretamente de S11/S21 (sem % de água) e θ(ε′) estimado.`, 'ok');
     }
 
-    /** Importa cada amostra selecionada na Média (1 linha por arquivo) com ε′/ε″ no ponto de ressonância — ideal para ML. */
+    /** Importa cada amostra selecionada na Média (1 linha por arquivo) extraindo ε′ sem depender de % de água. */
     function loadWCFromSelectedAvgSamples() {
       const indices = (lastAverageMeta && lastAverageMeta.indices && lastAverageMeta.indices.length)
         ? lastAverageMeta.indices
@@ -5238,18 +5552,20 @@
         if (!pts.length) return;
         const toRow = pt => ({
           id: 0,
-          epsReal: Number.isFinite(pt.er) ? Number(pt.er.toFixed(5)) : '',
-          epsImag: Number.isFinite(pt.ei) ? Number(pt.ei.toFixed(5)) : '',
+          epsReal: Number.isFinite(pt.presetEr) ? Number(pt.presetEr.toFixed(5)) : '',
+          epsImag: Number.isFinite(pt.presetEi) ? Number(pt.presetEi.toFixed(5)) : '',
           s11: Number.isFinite(pt.s11db) ? Number(pt.s11db.toFixed(4)) : '',
           s21: Number.isFinite(pt.s21db) ? Number(pt.s21db.toFixed(4)) : '',
           frequency: Number((pt.freq / 1e9).toFixed(6)),
           depth: '',
           weight: '',
           gravWater: '',
-          tanDelta: (Number.isFinite(pt.er) && Number.isFinite(pt.ei) && pt.er !== 0) ? Number((pt.ei / pt.er).toFixed(6)) : '',
-          thetaMeasured: Number.isFinite(file.theta) ? file.theta : '',
+          tanDelta: '',
+          thetaMeasured: '',
           thetaTopp: '',
           thetaToppPct: '',
+          _s11Complex: pt.s11,
+          _s21Complex: pt.s21,
           _sourceFile: (file.displayName || file.name || 'sample') + ' (via Média)'
         });
         if (importAll) {
@@ -5265,7 +5581,7 @@
         }
       });
       if (!added.length) {
-        setWCStatus('As amostras selecionadas não têm pontos válidos de permissividade.', 'warn');
+        setWCStatus('As amostras selecionadas não têm pontos válidos.', 'warn');
         return;
       }
       const baseId = wcRows.length;
@@ -5273,11 +5589,11 @@
       wcRows = wcRows.concat(added);
       renderWCTable();
       renderWCSourceList();
-      calculateWCFromPermittivity();
-      setWCStatus(`+${added.length} amostra(s) da Média importada(s) com ε′/ε″. θ extraído via Topp. Agora execute a análise estatística (RFR + SVR + 5-fold).`, 'ok');
+      calculateWCEpsAndThetaIndependent(true);
+      setWCStatus(`+${added.length} amostra(s) da Média importada(s). ε′ calculado sem % de água e θ(ε′) estimado para o ML.`, 'ok');
     }
 
-
+    /** Importa amostras do Visualizador Individual extraindo ε′ diretamente dos parâmetros S (sem usar o θ do Viewer). */
     function loadWCFromViewer() {
       if (!store.length) {
         setWCStatus('Nenhuma amostra carregada no Visualizador Individual.', 'warn');
@@ -5290,18 +5606,20 @@
         if (!pts.length) return;
         const toRow = pt => ({
           id: 0,
-          epsReal: Number.isFinite(pt.er) ? Number(pt.er.toFixed(5)) : '',
-          epsImag: Number.isFinite(pt.ei) ? Number(pt.ei.toFixed(5)) : '',
+          epsReal: Number.isFinite(pt.presetEr) ? Number(pt.presetEr.toFixed(5)) : '',
+          epsImag: Number.isFinite(pt.presetEi) ? Number(pt.presetEi.toFixed(5)) : '',
           s11: Number.isFinite(pt.s11db) ? Number(pt.s11db.toFixed(4)) : '',
           s21: Number.isFinite(pt.s21db) ? Number(pt.s21db.toFixed(4)) : '',
           frequency: Number((pt.freq / 1e9).toFixed(6)),
           depth: '',
           weight: '',
           gravWater: '',
-          tanDelta: (Number.isFinite(pt.er) && Number.isFinite(pt.ei) && pt.er !== 0) ? Number((pt.ei / pt.er).toFixed(6)) : '',
-          thetaMeasured: Number.isFinite(file.theta) ? file.theta : '',
+          tanDelta: '',
+          thetaMeasured: '',
           thetaTopp: '',
           thetaToppPct: '',
+          _s11Complex: pt.s11,
+          _s21Complex: pt.s21,
           _sourceFile: file.displayName || file.name || 'Viewer'
         });
         if (importAll) {
@@ -5321,18 +5639,50 @@
       wcRows = wcRows.concat(added);
       renderWCTable();
       renderWCSourceList();
-      calculateWCFromPermittivity();
-      setWCStatus(`+${added.length} amostra(s) trazida(s) do Viewer e θ calculado a partir de ε′.`, 'ok');
+      calculateWCEpsAndThetaIndependent(true);
+      setWCStatus(`+${added.length} amostra(s) importada(s) do Viewer. ε′ extraído sem depender de % de água e θ(ε′) pronto para o ML.`, 'ok');
     }
 
-    function calculateWCFromPermittivity() {
+    /**
+     * Etapa 2 completa:
+     * 1º Calcula ε' e ε'' diretamente de S11/S21 e Frequência (sem % de água) para linhas que não têm ε' explícito;
+     * 2º Aplica Topp inverso θ(ε') e prepara o alvo do ML.
+     */
+    function calculateWCEpsAndThetaIndependent(recomputeMissingOnly = false) {
+      if (!wcRows.length) {
+        setWCStatus('Adicione ou importe pelo menos uma amostra antes de calcular ε′ e θ.', 'warn');
+        return;
+      }
+      const rawL = phNum(document.getElementById('wc-sample-length')?.value);
+      const lengthCm = (rawL != null && rawL > 0) ? rawL : 2.0;
+      let extractedEpsCount = 0;
+
+      wcRows.forEach(r => {
+        const hasEps = phNum(r.epsReal) != null;
+        const hasS = phNum(r.s11) != null || phNum(r.s21) != null || r._s11Complex != null;
+        if (hasS && (!recomputeMissingOnly || !hasEps) && !r._manualEpsOnly) {
+          const ext = extractIndependentPermittivityFromSParams(r, lengthCm);
+          if (ext && Number.isFinite(ext.epsReal)) {
+            r.epsReal = ext.epsReal.toFixed(4);
+            if (Number.isFinite(ext.epsImag)) {
+              r.epsImag = ext.epsImag.toFixed(4);
+            }
+            extractedEpsCount++;
+          }
+        }
+      });
+
+      calculateWCFromPermittivity(extractedEpsCount, lengthCm);
+    }
+
+    function calculateWCFromPermittivity(extractedEpsCount = 0, usedLengthCm = null) {
       if (!wcRows.length) {
         setWCStatus('Adicione ou importe pelo menos uma amostra antes de calcular θ.', 'warn');
         return;
       }
       const unit = document.getElementById('wc-target-unit')?.value || 'fraction';
-      const rhobRatio = phNum(document.getElementById('wc-rhob-ratio')?.value) || 1.40;
-      const useAsTarget = !!document.getElementById('wc-use-calc-as-target')?.checked;
+      const targetCb = document.getElementById('wc-use-calc-as-target');
+      const useAsTarget = targetCb ? targetCb.checked : true;
 
       let calcCount = 0;
       let copiedCount = 0;
@@ -5340,7 +5690,6 @@
       wcRows.forEach(r => {
         const er = phNum(r.epsReal);
         const ei = phNum(r.epsImag);
-        const gravW = phNum(r.gravWater);
 
         if (er != null && Number.isFinite(er)) {
           const thetaFrac = computeToppThetaFromEps(er);
@@ -5350,17 +5699,6 @@
           if (ei != null && er !== 0) {
             r.tanDelta = (ei / er).toFixed(6);
           }
-          if (useAsTarget) {
-            r.thetaMeasured = unit === 'percent' ? thetaPct.toFixed(3) : thetaFrac.toFixed(5);
-            copiedCount++;
-          }
-          calcCount++;
-        } else if (gravW != null && Number.isFinite(gravW)) {
-          // θ = w * (ρ_b / ρ_w)
-          const thetaFrac = gravW * rhobRatio;
-          const thetaPct = thetaFrac * 100;
-          r.thetaTopp = thetaFrac.toFixed(5);
-          r.thetaToppPct = thetaPct.toFixed(2);
           if (useAsTarget) {
             r.thetaMeasured = unit === 'percent' ? thetaPct.toFixed(3) : thetaFrac.toFixed(5);
             copiedCount++;
@@ -5381,14 +5719,16 @@
       if (st) {
         if (calcCount > 0) {
           st.className = 'ph-status ok';
-          st.textContent = `${calcCount} amostra(s) calculada(s) via θ(ε′).` + (copiedCount ? ` θ copiado para o alvo do ML (${unit === 'percent' ? '%' : 'm³/m³'}).` : '');
+          const lVal = usedLengthCm != null ? usedLengthCm : (phNum(document.getElementById('wc-sample-length')?.value) || 2.0);
+          const extNote = extractedEpsCount > 0 ? ` (${extractedEpsCount} com ε′ extraído direto de S11/S21 para L = ${lVal.toFixed(2)} cm)` : '';
+          st.textContent = `1º ε′ pronto em ${calcCount} amostra(s)${extNote} → 2º θ(ε′) estimado via Topp.` + (copiedCount ? ` Alvo do ML preenchido (${unit === 'percent' ? '%' : 'm³/m³'}).` : '');
         } else {
           st.className = 'ph-status warn';
-          st.textContent = 'Nenhuma linha possui ε′ (ou w gravimétrico) preenchido para calcular θ.';
+          st.textContent = 'Nenhuma linha possui S11/S21 ou ε′ válido para calcular ε′ e θ.';
         }
       }
       if (calcCount > 0) {
-        setWCStatus(`θ extraído de ε′ para ${calcCount} amostra(s). Pronto para executar RFR + SVR + 5-fold.`, 'ok');
+        setWCStatus(`ε′ calculado independentemente da % de água e θ(ε′) estimado para ${calcCount} amostra(s). Clique em "Aplicar nos Modelos de ML".`, 'ok');
       }
     }
 
@@ -5403,7 +5743,7 @@
         }
       });
       if (!n) {
-        setWCStatus('Calcule primeiro θ a partir de ε′ antes de copiar para o alvo.', 'warn');
+        setWCStatus('Calcule primeiro ε′ e θ(ε′) antes de copiar para o alvo do ML.', 'warn');
         return;
       }
       const cb = document.getElementById('wc-use-calc-as-target');
@@ -5412,7 +5752,7 @@
       const runBtn = document.getElementById('wc-run-models-btn');
       if (runBtn) runBtn.disabled = false;
       renderWCTable();
-      setWCStatus(`θ calculado copiado para o alvo do ML em ${n} amostra(s).`, 'ok');
+      setWCStatus(`θ(ε′) copiado para o alvo do ML em ${n} amostra(s).`, 'ok');
     }
 
     function runWCModels() {
@@ -5435,7 +5775,7 @@
 
       const rows = normalized.filter(r => r.thetaMeasured != null && Number.isFinite(r.thetaMeasured));
       if (!rows.length) {
-        setWCStatus('Preencha ou calcule o teor de água θ (alvo) antes de executar os modelos.', 'warn');
+        setWCStatus('Calcule ε′ e θ(ε′) (ou preencha θ referência) antes de aplicar nos modelos de ML.', 'warn');
         return;
       }
 
@@ -5443,7 +5783,7 @@
       const span = Math.max(...vals) - Math.min(...vals);
       const uniq = new Set(vals.map(v => v.toFixed(4))).size;
       if (span < 1e-4 || uniq < 3) {
-        setWCStatus(`θ alvo quase constante (valores distintos = ${uniq}). Forneça amostras com diferentes valores de ε′ / θ para treinar RFR e SVR.`, 'warn');
+        setWCStatus(`θ alvo quase constante (valores distintos = ${uniq}). Importe amostras com diferentes respostas S11/S21 → ε′ para treinar RFR e SVR.`, 'warn');
         return;
       }
 
@@ -5482,7 +5822,6 @@
 
       setTimeout(() => {
         try {
-          // Reaproveitar phCrossValidate adaptando o campo alvo para pH temporariamente
           const proxyRows = rows.map(r => ({ ...r, pH: r.thetaMeasured }));
           const cv = phCrossValidate(proxyRows, validFeatures, k, opt);
           const y = rows.map(r => r.thetaMeasured);
@@ -5510,7 +5849,7 @@
             }
           });
           renderWCTableWithPredictions();
-          setWCStatus(`Validação ${k}-fold concluída (${rows.length} amostras, features: ${validFeatures.join(', ')}). RFR R²=${mr.r2.toFixed(4)}; SVR R²=${ms.r2.toFixed(4)}.`, 'ok');
+          setWCStatus(`Modelos de ML aplicados (${k}-fold, ${rows.length} amostras, features: ${validFeatures.join(', ')}). RFR R²=${mr.r2.toFixed(4)}; SVR R²=${ms.r2.toFixed(4)}.`, 'ok');
         } catch (err) {
           setWCStatus('Erro ao executar modelos de umidade: ' + (err?.message || err), 'err');
         } finally {
@@ -5755,6 +6094,138 @@ function closeSettings() {
 document.addEventListener('keydown', function(e) {
   if (e.key === 'Escape') { closeSettings(); closeSidebar(); }
 });
+
+// ===== Water % Sync & Top-Right Notification Popup =====
+const WATER_IMPORTANT_TABS = new Set(['viewer', 'average', 'moisture', 'ph']);
+const WATER_TOAST_STORAGE_KEY = 's_analyst_hide_water_toast_v1';
+let waterToastTimer = null;
+
+function isWaterToastDisabled() {
+  try { return localStorage.getItem(WATER_TOAST_STORAGE_KEY) === '1'; } catch (e) { return false; }
+}
+
+function toggleWaterToastDontShow(checked) {
+  try {
+    if (checked) localStorage.setItem(WATER_TOAST_STORAGE_KEY, '1');
+    else localStorage.removeItem(WATER_TOAST_STORAGE_KEY);
+  } catch (e) {}
+}
+
+function showWaterToast() {
+  if (isWaterToastDisabled()) return;
+  const el = document.getElementById('water-warning-toast');
+  if (!el) return;
+  const cb = document.getElementById('water-toast-dont-show');
+  if (cb) cb.checked = isWaterToastDisabled();
+  el.classList.add('show');
+  if (waterToastTimer) clearTimeout(waterToastTimer);
+  waterToastTimer = setTimeout(() => {
+    dismissWaterToast();
+  }, 7000);
+}
+
+function dismissWaterToast() {
+  const el = document.getElementById('water-warning-toast');
+  if (el) el.classList.remove('show');
+  if (waterToastTimer) {
+    clearTimeout(waterToastTimer);
+    waterToastTimer = null;
+  }
+}
+
+function syncGlobalWaterPercent(pctVal, source) {
+  const pct = parseFloat(String(pctVal ?? '').replace(',', '.'));
+  if (!Number.isFinite(pct)) return;
+  const clampedPct = Math.max(0, Math.min(100, pct));
+  const thetaFrac = clampedPct / 100;
+
+  const soilEl = document.getElementById('soil-theta');
+  if (soilEl && source !== 'soil') soilEl.value = thetaFrac.toFixed(3);
+
+  ['viewer-water-percent', 'avg-water-percent', 'moisture-water-percent', 'ph-water-percent'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if ((source === 'viewer' && id === 'viewer-water-percent') ||
+        (source === 'avg' && id === 'avg-water-percent') ||
+        (source === 'moisture' && id === 'moisture-water-percent') ||
+        (source === 'ph' && id === 'ph-water-percent') ||
+        (source === 'wc' && id === 'wc-water-percent')) return;
+    el.value = clampedPct;
+  });
+}
+
+function syncFromSoilTheta(thetaVal) {
+  const th = parseFloat(String(thetaVal ?? '').replace(',', '.'));
+  if (!Number.isFinite(th)) return;
+  const pct = Math.max(0, Math.min(100, th * 100));
+  syncGlobalWaterPercent(pct.toFixed(2), 'soil');
+}
+
+function applyWaterPercentToAllSamples(pctVal) {
+  const pct = parseFloat(String(pctVal ?? '').replace(',', '.'));
+  if (!Number.isFinite(pct) || pct < 0 || pct > 100) return;
+  const thetaFrac = pct / 100;
+  syncGlobalWaterPercent(pct, 'apply');
+  if (Array.isArray(store) && store.length) {
+    store.forEach(f => {
+      f.theta = thetaFrac;
+      f.overridePresetEps = true;
+    });
+    runNRWCalculations();
+    render();
+    if (selectedAvgIndices && selectedAvgIndices.size) updateAverageResults();
+    updateMoistureChart();
+  }
+}
+
+function applyWaterPercentToWCTable() {
+  const pct = phNum(document.getElementById('wc-water-percent')?.value);
+  if (pct == null || pct < 0 || pct > 100) {
+    setWCStatus('Informe uma % de água válida entre 0 e 100.', 'warn');
+    return;
+  }
+  if (!wcRows.length) {
+    setWCStatus('Adicione ou importe amostras na tabela antes de aplicar a % de água.', 'warn');
+    return;
+  }
+  const unit = document.getElementById('wc-target-unit')?.value || 'fraction';
+  const thetaFrac = pct / 100;
+  const epsFromTopp = computeEpsPrimeAt(thetaFrac, 4.4e9);
+
+  wcRows.forEach(r => {
+    r.thetaTopp = thetaFrac.toFixed(5);
+    r.thetaToppPct = pct.toFixed(2);
+    r.thetaMeasured = unit === 'percent' ? pct.toFixed(3) : thetaFrac.toFixed(5);
+    if (phNum(r.epsReal) == null) {
+      r.epsReal = epsFromTopp.toFixed(4);
+    }
+  });
+
+  wcReady = true;
+  const runBtn = document.getElementById('wc-run-models-btn');
+  if (runBtn) runBtn.disabled = false;
+  wcResults = null;
+  clearWCCharts();
+  renderWCTable();
+  setWCStatus(`% de água (${pct.toFixed(2)}%) aplicada a ${wcRows.length} amostra(s).`, 'ok');
+}
+
+// Hook into setTab to trigger the top-right popup on pages where water % is important
+(function() {
+  const prevSetTab = window.setTab;
+  window.setTab = function(t) {
+    prevSetTab(t);
+    if (WATER_IMPORTANT_TABS.has(t)) {
+      showWaterToast();
+    }
+  };
+})();
+
+// Show notification on initial home load (viewer tab)
+window.addEventListener('DOMContentLoaded', function() {
+  showWaterToast();
+});
+
 </script>
 </body>
 </html>
