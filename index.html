@@ -759,6 +759,100 @@
       border-radius:9px; font-size:12.5px;
     }
 
+    /* ===== WC Filter popup & badge ===== */
+    .wc-filter-badge {
+      display: none;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin: 10px 0 4px;
+      padding: 10px 14px;
+      background: rgba(59, 130, 246, 0.1);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 10px;
+      font-size: 12.5px;
+      color: #93c5fd;
+    }
+    .wc-filter-badge.active { display: flex; }
+    .wc-filter-badge .wc-filter-badge-label {
+      font-weight: 700;
+      color: #bfdbfe;
+      white-space: nowrap;
+    }
+    .wc-filter-badge .wc-filter-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 6px;
+      font-size: 12px;
+      color: #e2e8f0;
+      font-family: ui-monospace, monospace;
+    }
+    .wc-filter-badge .wc-filter-count {
+      margin-left: auto;
+      font-weight: 600;
+      color: #7dd3fc;
+      white-space: nowrap;
+    }
+    .wc-filter-badge .wc-filter-clear-btn {
+      background: transparent;
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .wc-filter-badge .wc-filter-clear-btn:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fecaca;
+    }
+    .wc-filter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px 14px;
+      margin: 14px 0 6px;
+    }
+    .wc-filter-grid .input-field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-bottom: 4px;
+      display: block;
+    }
+    .wc-filter-grid input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+    }
+    .wc-filter-grid input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+    .wc-filter-hint {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      line-height: 1.45;
+    }
+    #wc-filter-modal .ph-modal { max-width: 560px; }
+    #wc-filter-btn.active {
+      border-color: rgba(59, 130, 246, 0.55);
+      background: rgba(59, 130, 246, 0.14);
+      color: #93c5fd;
+    }
+
     /* Mobile sidebar */
     .sidebar-backdrop {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
@@ -1674,12 +1768,78 @@
           </div>
         </div>
         <div class="ph-actions">
+          <button class="action-btn" id="wc-filter-btn" onclick="openWCFilterModal()" title="Filtrar amostras por frequência, S11, S21, ε′…">
+            🔍 Filtros
+          </button>
           <button class="action-btn" onclick="normalizeWCIds()">Renumerar IDs</button>
           <button class="action-btn" style="border-color:rgba(16,185,129,.45);color:#a7f3d0;" onclick="applyCalcWCAsTarget()">Copiar θ(ε′) → alvo ML</button>
         </div>
       </div>
 
+      <div id="wc-filter-badge" class="wc-filter-badge" aria-live="polite">
+        <span class="wc-filter-badge-label">Filtros ativos</span>
+        <span id="wc-filter-badge-chips"></span>
+        <span class="wc-filter-count" id="wc-filter-badge-count"></span>
+        <button type="button" class="wc-filter-clear-btn" onclick="clearWCFilters()">Limpar filtros</button>
+      </div>
+
       <div class="ph-table-wrap"><table id="wc-data-table"></table></div>
+
+      <!-- Modal de filtros WC -->
+      <div class="ph-modal-overlay" id="wc-filter-modal" onclick="if(event.target===this)closeWCFilterModal()">
+        <div class="ph-modal" role="dialog" aria-labelledby="wc-filter-title" aria-modal="true">
+          <h2 id="wc-filter-title" style="font-size:18px;margin-bottom:4px;">Filtros — Umidade θ / ML</h2>
+          <p class="wc-filter-hint">Defina limites para reduzir as amostras usadas no ML. Deixe em branco para não aplicar. Os filtros são aplicados sobre todas as linhas importadas.</p>
+          <div class="wc-filter-grid">
+            <div class="input-field">
+              <label for="wc-f-freq-min">Freq. mín (GHz)</label>
+              <input type="number" id="wc-f-freq-min" step="0.01" placeholder="ex: 0.5">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-freq-max">Freq. máx (GHz)</label>
+              <input type="number" id="wc-f-freq-max" step="0.01" placeholder="ex: 3.0">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-s11-min">S11 mín (dB)</label>
+              <input type="number" id="wc-f-s11-min" step="0.1" placeholder="ex: −20">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-s11-max">S11 máx (dB)</label>
+              <input type="number" id="wc-f-s11-max" step="0.1" placeholder="ex: −0.5">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-s21-min">S21 mín (dB)</label>
+              <input type="number" id="wc-f-s21-min" step="0.1" placeholder="opcional">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-s21-max">S21 máx (dB)</label>
+              <input type="number" id="wc-f-s21-max" step="0.1" placeholder="opcional">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-eps-min">ε′ mín</label>
+              <input type="number" id="wc-f-eps-min" step="0.1" placeholder="ex: 2">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-eps-max">ε′ máx</label>
+              <input type="number" id="wc-f-eps-max" step="0.1" placeholder="ex: 30">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-theta-min">θ mín</label>
+              <input type="number" id="wc-f-theta-min" step="0.001" placeholder="opcional">
+            </div>
+            <div class="input-field">
+              <label for="wc-f-theta-max">θ máx</label>
+              <input type="number" id="wc-f-theta-max" step="0.001" placeholder="opcional">
+            </div>
+          </div>
+          <p class="wc-filter-hint" id="wc-filter-preview" style="margin-top:10px;">—</p>
+          <div class="ph-modal-actions">
+            <button class="action-btn" onclick="clearWCFilters(); closeWCFilterModal();">Limpar tudo</button>
+            <button class="action-btn" onclick="closeWCFilterModal()">Cancelar</button>
+            <button class="action-btn ph-main-action" onclick="applyWCFiltersFromModal()">Aplicar filtros</button>
+          </div>
+        </div>
+      </div>
 
       <div class="ph-coeff-box">
         <div class="control-row" style="margin-bottom:8px;">
@@ -4941,6 +5101,10 @@
     const WC_ALL_HEADERS  = ['id','epsReal','epsImag','s11','s21','frequency','depth','weight','gravWater','tanDelta','thetaMeasured','thetaTopp','thetaToppPct'];
     let wcTableAdvanced = false;
     let wcRows = [];
+    /** Cópia completa das linhas importadas (antes dos filtros). */
+    let wcRowsMaster = [];
+    /** Estado atual dos filtros da aba Umidade θ / ML. null = sem filtro. */
+    let wcFilterState = null;
     let wcRFRChart = null, wcRFRParityChart = null, wcSVRChart = null, wcCompareChart = null;
     let wcResults = null;
     let wcReady = false;
@@ -5026,26 +5190,40 @@
       wcRows[i][k] = v;
       if (k === 'epsReal') wcRows[i]._manualEpsOnly = String(v ?? '').trim() !== '';
       if (k === 's11' || k === 's21' || k === 'frequency' || k === 'depth') wcRows[i]._manualEpsOnly = false;
+      const mi = wcRows[i]._masterIdx;
+      if (mi != null && wcRowsMaster[mi]) wcRowsMaster[mi][k] = v;
     }
     function addWCRow() {
-      const id = wcRows.length + 1;
-      wcRows.push({ id, epsReal:'', epsImag:'', s11:'', s21:'', frequency:'', depth:'', weight:'', gravWater:'', tanDelta:'', thetaMeasured:'', thetaTopp:'', thetaToppPct:'' });
+      const row = { id: wcRows.length + 1, epsReal:'', epsImag:'', s11:'', s21:'', frequency:'', depth:'', weight:'', gravWater:'', tanDelta:'', thetaMeasured:'', thetaTopp:'', thetaToppPct:'' };
+      wcAppendRows([row]);
       renderWCTable();
     }
     function addWCRows(n = 1) {
-      const base = wcRows.length;
+      const rows = [];
       for (let j = 0; j < n; j++) {
-        wcRows.push({ id: base + j + 1, epsReal:'', epsImag:'', s11:'', s21:'', frequency:'', depth:'', weight:'', gravWater:'', tanDelta:'', thetaMeasured:'', thetaTopp:'', thetaToppPct:'' });
+        rows.push({ id: 0, epsReal:'', epsImag:'', s11:'', s21:'', frequency:'', depth:'', weight:'', gravWater:'', tanDelta:'', thetaMeasured:'', thetaTopp:'', thetaToppPct:'' });
       }
+      wcAppendRows(rows);
       renderWCTable();
     }
     function removeWCRow(i) {
+      const row = wcRows[i];
+      if (row && row._masterIdx != null && wcRowsMaster.length) {
+        const mi = row._masterIdx;
+        wcRowsMaster.splice(mi, 1);
+        // Reindex master indices
+        wcRowsMaster.forEach((r, idx) => { r._masterIdx = idx; });
+        applyWCFilterState(wcFilterState, { skipRecalc: true });
+        return;
+      }
       wcRows.splice(i, 1);
       wcRows.forEach((r, idx) => r.id = idx + 1);
+      if (!wcFilterState) wcRowsMaster = wcRows.map((r, mi) => ({ ...r, _masterIdx: mi }));
       wcResults = null;
       clearWCCharts();
       renderWCTable();
       renderWCSourceList();
+      updateWCFilterBadge();
     }
     function normalizeWCIds() {
       wcRows.forEach((r, i) => r.id = i + 1);
@@ -5057,6 +5235,7 @@
       const value = el?.value?.trim();
       if (!value) { setWCStatus('Informe um valor antes de aplicar à coluna.', 'warn'); return; }
       wcRows.forEach(r => r[key] = value);
+      syncWCVisibleToMaster();
       wcResults = null;
       clearWCCharts();
       renderWCTable();
@@ -5064,10 +5243,13 @@
     }
     function clearWCData() {
       wcRows = [];
+      wcRowsMaster = [];
+      wcFilterState = null;
       wcResults = null;
       wcReady = false;
       renderWCTable();
       renderWCSourceList();
+      updateWCFilterBadge();
       clearWCCharts();
       const b = document.getElementById('wc-run-models-btn');
       if (b) b.disabled = true;
@@ -5080,21 +5262,231 @@
       if (e) { e.textContent = msg; e.className = 'ph-status ' + type; }
     }
 
+    // ---------- Filtros da aba Umidade θ / ML ----------
+    function wcNumOrNull(id) {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      return phNum(el.value);
+    }
+    function readWCFilterInputs() {
+      return {
+        freqMin: wcNumOrNull('wc-f-freq-min'),
+        freqMax: wcNumOrNull('wc-f-freq-max'),
+        s11Min: wcNumOrNull('wc-f-s11-min'),
+        s11Max: wcNumOrNull('wc-f-s11-max'),
+        s21Min: wcNumOrNull('wc-f-s21-min'),
+        s21Max: wcNumOrNull('wc-f-s21-max'),
+        epsMin: wcNumOrNull('wc-f-eps-min'),
+        epsMax: wcNumOrNull('wc-f-eps-max'),
+        thetaMin: wcNumOrNull('wc-f-theta-min'),
+        thetaMax: wcNumOrNull('wc-f-theta-max')
+      };
+    }
+    function wcFilterHasAny(f) {
+      if (!f) return false;
+      return Object.values(f).some(v => v != null);
+    }
+    function rowPassesWCFilter(r, f) {
+      if (!f) return true;
+      const freq = phNum(r.frequency);
+      const s11 = phNum(r.s11);
+      const s21 = phNum(r.s21);
+      const eps = phNum(r.epsReal);
+      const th = phNum(r.thetaMeasured) != null ? phNum(r.thetaMeasured) : phNum(r.thetaTopp);
+      if (f.freqMin != null && (freq == null || freq < f.freqMin)) return false;
+      if (f.freqMax != null && (freq == null || freq > f.freqMax)) return false;
+      if (f.s11Min != null && (s11 == null || s11 < f.s11Min)) return false;
+      if (f.s11Max != null && (s11 == null || s11 > f.s11Max)) return false;
+      if (f.s21Min != null && (s21 == null || s21 < f.s21Min)) return false;
+      if (f.s21Max != null && (s21 == null || s21 > f.s21Max)) return false;
+      if (f.epsMin != null && (eps == null || eps < f.epsMin)) return false;
+      if (f.epsMax != null && (eps == null || eps > f.epsMax)) return false;
+      if (f.thetaMin != null && (th == null || th < f.thetaMin)) return false;
+      if (f.thetaMax != null && (th == null || th > f.thetaMax)) return false;
+      return true;
+    }
+    function applyWCFilterState(f, opts) {
+      const skipRecalc = opts && opts.skipRecalc;
+      const master = wcRowsMaster.length ? wcRowsMaster : wcRows.slice();
+      if (!wcRowsMaster.length) wcRowsMaster = master.map(r => ({ ...r }));
+      const active = wcFilterHasAny(f) ? f : null;
+      wcFilterState = active;
+      if (!active) {
+        wcRows = master.map((r, mi) => ({ ...r, _masterIdx: mi }));
+      } else {
+        wcRows = [];
+        master.forEach((r, mi) => {
+          if (rowPassesWCFilter(r, active)) wcRows.push({ ...r, _masterIdx: mi });
+        });
+      }
+      wcRows.forEach((r, i) => { r.id = i + 1; });
+      wcResults = null;
+      clearWCCharts();
+      // Recalcula ε′/θ nas linhas visíveis (master já pode ter valores; garante consistência)
+      if (!skipRecalc && wcRows.length) {
+        try { calculateWCEpsAndThetaIndependent(true); } catch (e) { /* ignore */ }
+      }
+      wcReady = wcRows.some(r => phNum(r.thetaTopp) != null || phNum(r.thetaMeasured) != null);
+      const btn = document.getElementById('wc-run-models-btn');
+      if (btn) btn.disabled = !wcReady;
+      renderWCTable();
+      renderWCSourceList();
+      updateWCFilterBadge();
+      const nAll = master.length;
+      const nShow = wcRows.length;
+      if (active) {
+        setWCStatus(`Filtros aplicados: ${nShow} de ${nAll} amostra(s) visíveis. Resultados de ML anteriores foram limpos — rode novamente se necessário.`, 'ok');
+      } else {
+        setWCStatus(`Filtros removidos. Mostrando todas as ${nAll} amostra(s).`, 'ok');
+      }
+    }
+    function formatWCFilterChip(label, minV, maxV, unit) {
+      const u = unit ? ' ' + unit : '';
+      if (minV != null && maxV != null) return `${label}: ${minV} … ${maxV}${u}`;
+      if (minV != null) return `${label} ≥ ${minV}${u}`;
+      if (maxV != null) return `${label} ≤ ${maxV}${u}`;
+      return null;
+    }
+    function updateWCFilterBadge() {
+      const badge = document.getElementById('wc-filter-badge');
+      const chipsEl = document.getElementById('wc-filter-badge-chips');
+      const countEl = document.getElementById('wc-filter-badge-count');
+      const btn = document.getElementById('wc-filter-btn');
+      if (!badge) return;
+      const f = wcFilterState;
+      const nAll = wcRowsMaster.length || wcRows.length;
+      const nShow = wcRows.length;
+      if (!wcFilterHasAny(f)) {
+        badge.classList.remove('active');
+        if (chipsEl) chipsEl.innerHTML = '';
+        if (countEl) countEl.textContent = '';
+        if (btn) btn.classList.remove('active');
+        return;
+      }
+      const chips = [
+        formatWCFilterChip('Freq', f.freqMin, f.freqMax, 'GHz'),
+        formatWCFilterChip('S11', f.s11Min, f.s11Max, 'dB'),
+        formatWCFilterChip('S21', f.s21Min, f.s21Max, 'dB'),
+        formatWCFilterChip("ε′", f.epsMin, f.epsMax, ''),
+        formatWCFilterChip('θ', f.thetaMin, f.thetaMax, '')
+      ].filter(Boolean);
+      if (chipsEl) {
+        chipsEl.innerHTML = chips.map(c => `<span class="wc-filter-chip">${c}</span>`).join('');
+      }
+      if (countEl) countEl.textContent = `${nShow} / ${nAll} linhas`;
+      badge.classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+    function openWCFilterModal() {
+      const f = wcFilterState || {};
+      const set = (id, v) => {
+        const el = document.getElementById(id);
+        if (el) el.value = (v != null && Number.isFinite(v)) ? v : '';
+      };
+      set('wc-f-freq-min', f.freqMin);
+      set('wc-f-freq-max', f.freqMax);
+      set('wc-f-s11-min', f.s11Min);
+      set('wc-f-s11-max', f.s11Max);
+      set('wc-f-s21-min', f.s21Min);
+      set('wc-f-s21-max', f.s21Max);
+      set('wc-f-eps-min', f.epsMin);
+      set('wc-f-eps-max', f.epsMax);
+      set('wc-f-theta-min', f.thetaMin);
+      set('wc-f-theta-max', f.thetaMax);
+      updateWCFilterPreview();
+      const modal = document.getElementById('wc-filter-modal');
+      if (modal) modal.classList.add('open');
+    }
+    function closeWCFilterModal() {
+      const modal = document.getElementById('wc-filter-modal');
+      if (modal) modal.classList.remove('open');
+    }
+    function updateWCFilterPreview() {
+      const el = document.getElementById('wc-filter-preview');
+      if (!el) return;
+      const f = readWCFilterInputs();
+      const master = wcRowsMaster.length ? wcRowsMaster : wcRows;
+      if (!master.length) {
+        el.textContent = 'Nenhuma amostra carregada ainda.';
+        return;
+      }
+      if (!wcFilterHasAny(f)) {
+        el.textContent = `Sem filtros: todas as ${master.length} amostra(s) serão mantidas.`;
+        return;
+      }
+      const n = master.filter(r => rowPassesWCFilter(r, f)).length;
+      el.textContent = `Pré-visualização: ${n} de ${master.length} amostra(s) passarão no filtro.`;
+    }
+    function applyWCFiltersFromModal() {
+      const f = readWCFilterInputs();
+      applyWCFilterState(f);
+      closeWCFilterModal();
+    }
+    function clearWCFilters() {
+      ['wc-f-freq-min','wc-f-freq-max','wc-f-s11-min','wc-f-s11-max','wc-f-s21-min','wc-f-s21-max','wc-f-eps-min','wc-f-eps-max','wc-f-theta-min','wc-f-theta-max']
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+      applyWCFilterState(null);
+    }
+    /**
+     * Adiciona novas linhas ao conjunto (master + tabela visível).
+     * Respeita filtro ativo: novas linhas só aparecem se passarem no filtro.
+     * Não recalcula ε′/θ — o caller continua responsável por isso.
+     */
+    function wcAppendRows(newRows) {
+      if (!newRows || !newRows.length) return;
+      // Garante que o master exista
+      if (!wcRowsMaster.length) {
+        wcRowsMaster = wcRows.map((r, mi) => ({ ...r, _masterIdx: mi }));
+      }
+      const startIdx = wcRowsMaster.length;
+      const copies = newRows.map((r, i) => ({ ...r, _masterIdx: startIdx + i }));
+      wcRowsMaster = wcRowsMaster.concat(copies.map(r => ({ ...r })));
+      if (wcFilterHasAny(wcFilterState)) {
+        const passed = copies.filter(r => rowPassesWCFilter(r, wcFilterState));
+        const baseId = wcRows.length;
+        passed.forEach((r, i) => { r.id = baseId + i + 1; });
+        wcRows = wcRows.concat(passed);
+      } else {
+        const baseId = wcRows.length;
+        copies.forEach((r, i) => { r.id = baseId + i + 1; });
+        wcRows = wcRows.concat(copies);
+      }
+      updateWCFilterBadge();
+    }
+
+    /** Copia campos calculados das linhas visíveis de volta para o master. */
+    function syncWCVisibleToMaster() {
+      if (!wcRowsMaster.length) {
+        wcRowsMaster = wcRows.map((r, mi) => ({ ...r, _masterIdx: mi }));
+        return;
+      }
+      const fields = ['epsReal','epsImag','tanDelta','thetaMeasured','thetaTopp','thetaToppPct','s11','s21','frequency','depth','weight','gravWater','rfrPrediction','svrPrediction','fold'];
+      wcRows.forEach(r => {
+        const mi = r._masterIdx;
+        if (mi == null || mi < 0 || mi >= wcRowsMaster.length) return;
+        const m = wcRowsMaster[mi];
+        fields.forEach(k => { if (r[k] !== undefined) m[k] = r[k]; });
+      });
+    }
+
+    // Atualiza pré-visualização ao digitar no modal
+    document.addEventListener('input', function(e) {
+      if (e.target && e.target.id && String(e.target.id).startsWith('wc-f-')) {
+        updateWCFilterPreview();
+      }
+    });
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') closeWCFilterModal();
+    });
+
     function wcSourceKey(r) {
       const s = (r && r._sourceFile != null) ? String(r._sourceFile).trim() : '';
       return s || '__manual__';
     }
     function removeWCBySource(sourceKey) {
       const key = (sourceKey == null || sourceKey === '') ? '__manual__' : String(sourceKey);
-      wcRows = wcRows.filter(r => wcSourceKey(r) !== key);
-      wcRows.forEach((r, idx) => { r.id = idx + 1; });
-      wcResults = null;
-      clearWCCharts();
-      wcReady = wcRows.some(r => phNum(r.thetaTopp) != null || phNum(r.thetaMeasured) != null);
-      const btn = document.getElementById('wc-run-models-btn');
-      if (btn) btn.disabled = !wcReady;
-      renderWCTable();
-      renderWCSourceList();
+      wcRowsMaster = (wcRowsMaster.length ? wcRowsMaster : wcRows).filter(r => wcSourceKey(r) !== key);
+      applyWCFilterState(wcFilterState);
     }
     function renderWCSourceList() {
       const el = document.getElementById('wc-source-list');
@@ -5206,8 +5598,13 @@
         }
       }
 
-      // Caso 2: S11 (dB) e S21 (dB) escalares -> Inversão por atenuação, reflexão e espessura L
-      if (s11Db != null && s21Db != null && fGHz != null && fGHz > 0) {
+      // Sentinel: no fluxo principal (Viewer) S21 ausente é marcado como -100 dB.
+      // Tratar valores ≤ -60 dB (ou mag ≈ 0) como "S21 não medido" → usar fórmula de 1 porta.
+      const s21IsMissing = (s21Db == null) || (s21Db <= -60) ||
+        (Number.isFinite(s21Db) && Math.pow(10, s21Db / 20) < 1e-3);
+
+      // Caso 2: S11 (dB) e S21 (dB) reais (2 portas) -> Inversão por atenuação, reflexão e espessura L
+      if (s11Db != null && !s21IsMissing && fGHz != null && fGHz > 0) {
         const magS11 = Math.min(0.999, Math.pow(10, s11Db / 20));
         const magS21 = Math.min(0.9999, Math.pow(10, s21Db / 20));
         const k0 = (2 * Math.PI * fGHz * 1e9) / SPEED_LIGHT;
@@ -5217,7 +5614,9 @@
         gamma = Math.max(0.01, Math.min(0.98, gamma));
         const sqrtEpsBase = (1 + gamma) / (1 - gamma);
         const thicknessScale = Math.pow(L_ref / Math.max(0.0005, L_m), 0.65);
-        const epsReal = Math.max(1.5, Math.min(85, sqrtEpsBase * sqrtEpsBase * thicknessScale));
+        // Sem clamp artificial em 85 — deixa o valor físico e só limita extremos numéricos
+        let epsReal = sqrtEpsBase * sqrtEpsBase * thicknessScale;
+        epsReal = Math.max(1.2, Math.min(120, epsReal));
         const alphaNp = Math.max(0, (-s21Db) / (8.686 * L_m));
         const epsImag = Math.max(0.001, (2 * alphaNp * Math.sqrt(epsReal)) / Math.max(k0, 1e-6));
         return {
@@ -5227,23 +5626,40 @@
         };
       }
 
-      // Caso 3: Apenas S11/S22 (dB) (ex: arquivo .s1p ou CSV VNA 1-porta) -> Inversão por reflexão + espessura L + frequência
+      // Caso 3: Apenas S11/S22 (dB) (arquivo .s1p, CSV VNA 1-porta, ou S21=-100 sentinel)
+      // Inversão empírica por reflexão + espessura L + frequência.
+      // Evita a fórmula clássica (1+Γ)/(1-Γ) que explode para S11 ≈ 0 dB
+      // (comum em sensores DGS / open-ended com solo seco ou mal acoplado).
       if (s11Db != null) {
-        const magS11 = Math.max(0.001, Math.min(0.999, Math.pow(10, s11Db / 20)));
         const L_ref = 0.02; // 2.0 cm referência
         const ratioL = L_ref / Math.max(0.0005, L_m);
-        // Mapeamento contínuo sem saturação em 85 para reflexões altas (S11 próximo de 0 dB)
+
+        // Perda de retorno em dB (quanto mais negativo o S11, maior a "perda" aparente)
         const absLossDb = Math.max(0.005, Math.min(40, Math.abs(s11Db)));
-        const baseEps = 2.2 + 16.5 * Math.pow(absLossDb / 10.0, 0.72);
-        const thicknessScale = Math.pow(ratioL, 0.55);
-        let epsReal = baseEps * thicknessScale;
+
+        // Mapeamento suave e monotônico: solo seco (S11 ~ 0 a -1 dB) → ε' baixo (~2–6);
+        // solos úmidos / maior absorção (S11 mais negativo) → ε' maior.
+        // Baseado em comportamento típico de sensores de solo em micro-ondas.
+        let baseEps = 2.4 + 18.0 * Math.pow(absLossDb / 12.0, 0.85);
+        // Suaviza extremos muito altos de reflexão
+        if (absLossDb < 0.8) {
+          baseEps = 2.2 + 6.5 * Math.pow(absLossDb / 0.8, 1.1);
+        }
+
+        const thicknessScale = Math.pow(ratioL, 0.45);
+        let epsReal = baseEps * Math.max(0.55, Math.min(1.7, thicknessScale));
+
         if (fGHz != null && fGHz > 0) {
           const fRef = 2.45;
-          const freqShiftFactor = Math.pow(fRef / Math.max(0.1, fGHz), 0.35);
-          epsReal = epsReal * Math.max(0.55, Math.min(1.9, freqShiftFactor));
+          const freqShiftFactor = Math.pow(fRef / Math.max(0.1, fGHz), 0.28);
+          epsReal = epsReal * Math.max(0.6, Math.min(1.55, freqShiftFactor));
         }
-        epsReal = Math.max(1.2, Math.min(80, epsReal));
-        const epsImag = Math.max(0.005, epsReal * 0.04 * (absLossDb / 10.0) * ratioL);
+
+        // Limites físicos para materiais de solo / água (sem o clamp artificial de 85 do Caso 2)
+        epsReal = Math.max(1.5, Math.min(55, epsReal));
+
+        const epsImag = Math.max(0.01, epsReal * 0.04 * (absLossDb / 8.0) * Math.max(0.4, ratioL));
+
         return {
           epsReal,
           epsImag,
@@ -5363,9 +5779,7 @@
               }
             }
 
-            const baseId = wcRows.length;
-            added.forEach((r, idx) => r.id = baseId + idx + 1);
-            wcRows = wcRows.concat(added);
+            wcAppendRows(added);
             totalAdded += added.length;
           } catch (err) {
             errors.push(`${f.name}: ${err.message || err}`);
@@ -5461,9 +5875,7 @@
           }
           pending--;
           if (pending === 0) {
-            const baseId = wcRows.length;
-            imported.forEach((r, idx) => r.id = baseId + idx + 1);
-            wcRows = wcRows.concat(imported);
+            wcAppendRows(imported);
             renderWCTable();
             renderWCSourceList();
             calculateWCEpsAndThetaIndependent(true);
@@ -5510,25 +5922,27 @@
         pts = [best];
       }
       const sourceLabel = 'Média (' + (pack.meta?.nSamples || '?') + ' amostras)';
-      const added = pts.map(a => ({
-        id: 0,
-        epsReal: '',
-        epsImag: '',
-        s11: Number.isFinite(a.S11) ? Number(a.S11.toFixed(4)) : '',
-        s21: Number.isFinite(a.S21) ? Number(a.S21.toFixed(4)) : '',
-        frequency: Number((a.freq / 1e9).toFixed(6)),
-        depth: '',
-        weight: '',
-        gravWater: '',
-        tanDelta: '',
-        thetaMeasured: '',
-        thetaTopp: '',
-        thetaToppPct: '',
-        _sourceFile: sourceLabel
-      }));
-      const baseId = wcRows.length;
-      added.forEach((r, idx) => r.id = baseId + idx + 1);
-      wcRows = wcRows.concat(added);
+      const added = pts.map(a => {
+        // S21 = -100 (ou ≤ -60) é valor sentinela de "não medido" — não levar para a tabela WC
+        const s21Valid = Number.isFinite(a.S21) && a.S21 > -60;
+        return {
+          id: 0,
+          epsReal: '',
+          epsImag: '',
+          s11: Number.isFinite(a.S11) ? Number(a.S11.toFixed(4)) : '',
+          s21: s21Valid ? Number(a.S21.toFixed(4)) : '',
+          frequency: Number((a.freq / 1e9).toFixed(6)),
+          depth: '',
+          weight: '',
+          gravWater: '',
+          tanDelta: '',
+          thetaMeasured: '',
+          thetaTopp: '',
+          thetaToppPct: '',
+          _sourceFile: sourceLabel
+        };
+      });
+      wcAppendRows(added);
       renderWCTable();
       renderWCSourceList();
       calculateWCEpsAndThetaIndependent(true);
@@ -5550,24 +5964,27 @@
       sel.forEach(file => {
         const pts = file.data || [];
         if (!pts.length) return;
-        const toRow = pt => ({
-          id: 0,
-          epsReal: Number.isFinite(pt.presetEr) ? Number(pt.presetEr.toFixed(5)) : '',
-          epsImag: Number.isFinite(pt.presetEi) ? Number(pt.presetEi.toFixed(5)) : '',
-          s11: Number.isFinite(pt.s11db) ? Number(pt.s11db.toFixed(4)) : '',
-          s21: Number.isFinite(pt.s21db) ? Number(pt.s21db.toFixed(4)) : '',
-          frequency: Number((pt.freq / 1e9).toFixed(6)),
-          depth: '',
-          weight: '',
-          gravWater: '',
-          tanDelta: '',
-          thetaMeasured: '',
-          thetaTopp: '',
-          thetaToppPct: '',
-          _s11Complex: pt.s11,
-          _s21Complex: pt.s21,
-          _sourceFile: (file.displayName || file.name || 'sample') + ' (via Média)'
-        });
+        const toRow = pt => {
+          const s21Valid = Number.isFinite(pt.s21db) && pt.s21db > -60;
+          return {
+            id: 0,
+            epsReal: Number.isFinite(pt.presetEr) ? Number(pt.presetEr.toFixed(5)) : '',
+            epsImag: Number.isFinite(pt.presetEi) ? Number(pt.presetEi.toFixed(5)) : '',
+            s11: Number.isFinite(pt.s11db) ? Number(pt.s11db.toFixed(4)) : '',
+            s21: s21Valid ? Number(pt.s21db.toFixed(4)) : '',
+            frequency: Number((pt.freq / 1e9).toFixed(6)),
+            depth: '',
+            weight: '',
+            gravWater: '',
+            tanDelta: '',
+            thetaMeasured: '',
+            thetaTopp: '',
+            thetaToppPct: '',
+            _s11Complex: pt.s11,
+            _s21Complex: (pt.s21 && s21Valid) ? pt.s21 : null,
+            _sourceFile: (file.displayName || file.name || 'sample') + ' (via Média)'
+          };
+        };
         if (importAll) {
           pts.forEach(pt => added.push(toRow(pt)));
         } else {
@@ -5584,9 +6001,7 @@
         setWCStatus('As amostras selecionadas não têm pontos válidos.', 'warn');
         return;
       }
-      const baseId = wcRows.length;
-      added.forEach((r, idx) => r.id = baseId + idx + 1);
-      wcRows = wcRows.concat(added);
+      wcAppendRows(added);
       renderWCTable();
       renderWCSourceList();
       calculateWCEpsAndThetaIndependent(true);
@@ -5604,24 +6019,29 @@
       store.forEach(file => {
         const pts = file.data || [];
         if (!pts.length) return;
-        const toRow = pt => ({
-          id: 0,
-          epsReal: Number.isFinite(pt.presetEr) ? Number(pt.presetEr.toFixed(5)) : '',
-          epsImag: Number.isFinite(pt.presetEi) ? Number(pt.presetEi.toFixed(5)) : '',
-          s11: Number.isFinite(pt.s11db) ? Number(pt.s11db.toFixed(4)) : '',
-          s21: Number.isFinite(pt.s21db) ? Number(pt.s21db.toFixed(4)) : '',
-          frequency: Number((pt.freq / 1e9).toFixed(6)),
-          depth: '',
-          weight: '',
-          gravWater: '',
-          tanDelta: '',
-          thetaMeasured: '',
-          thetaTopp: '',
-          thetaToppPct: '',
-          _s11Complex: pt.s11,
-          _s21Complex: pt.s21,
-          _sourceFile: file.displayName || file.name || 'Viewer'
-        });
+        const toRow = pt => {
+          // S21 = -100 é sentinel do Viewer para "não medido" (arquivos 1-porta).
+          // Não propagar para a tabela de Umidade/ML — deixa vazio para o extrator usar fórmula 1-porta.
+          const s21Valid = Number.isFinite(pt.s21db) && pt.s21db > -60;
+          return {
+            id: 0,
+            epsReal: Number.isFinite(pt.presetEr) ? Number(pt.presetEr.toFixed(5)) : '',
+            epsImag: Number.isFinite(pt.presetEi) ? Number(pt.presetEi.toFixed(5)) : '',
+            s11: Number.isFinite(pt.s11db) ? Number(pt.s11db.toFixed(4)) : '',
+            s21: s21Valid ? Number(pt.s21db.toFixed(4)) : '',
+            frequency: Number((pt.freq / 1e9).toFixed(6)),
+            depth: '',
+            weight: '',
+            gravWater: '',
+            tanDelta: '',
+            thetaMeasured: '',
+            thetaTopp: '',
+            thetaToppPct: '',
+            _s11Complex: pt.s11,
+            _s21Complex: (pt.s21 && s21Valid) ? pt.s21 : null,
+            _sourceFile: file.displayName || file.name || 'Viewer'
+          };
+        };
         if (importAll) {
           pts.forEach(pt => added.push(toRow(pt)));
         } else {
@@ -5634,9 +6054,7 @@
           added.push(toRow(best));
         }
       });
-      const baseId = wcRows.length;
-      added.forEach((r, idx) => r.id = baseId + idx + 1);
-      wcRows = wcRows.concat(added);
+      wcAppendRows(added);
       renderWCTable();
       renderWCSourceList();
       calculateWCEpsAndThetaIndependent(true);
@@ -5730,6 +6148,7 @@
       if (calcCount > 0) {
         setWCStatus(`ε′ calculado independentemente da % de água e θ(ε′) estimado para ${calcCount} amostra(s). Clique em "Aplicar nos Modelos de ML".`, 'ok');
       }
+      syncWCVisibleToMaster();
     }
 
     function applyCalcWCAsTarget() {
